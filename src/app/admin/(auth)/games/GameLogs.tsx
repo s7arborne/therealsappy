@@ -5,12 +5,9 @@ import { toast } from "sonner";
 import type { GameLog } from "@prisma/client";
 import { FieldWrap, Input, StarsSelect, starsValue, SubmitButton, Textarea, ToggleField } from "@/components/admin/FormField";
 import { deleteGameLog, saveGameLog } from "@/lib/actions/games";
-import { dayValue, formatDay } from "@/lib/dates";
+import { dayValue, formatDay, today } from "@/lib/dates";
 import { starsText } from "@/lib/stars";
 import type { GameRow } from "./GamesClient";
-
-/** Today where the visitor is, as a date field wants it. */
-const today = () => new Date().toLocaleDateString("en-CA");
 
 export function GameLogs({ game, onSaved }: { game: GameRow; onSaved: () => void }) {
   const [editing, setEditing] = useState<GameLog | null>(null);

@@ -7,3 +7,6 @@ export function formatDay(date: Date): string {
 export function dayValue(date: Date | null): string {
   return date ? date.toISOString().slice(0, 10) : "";
 }
+
+/** Today where the visitor is, as a date field wants it. Call it in the browser. */
+export const today = () => new Date().toLocaleDateString("en-CA");

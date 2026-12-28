@@ -19,6 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: base, lastModified: new Date() },
     { url: `${base}/photos` },
     { url: `${base}/wallpapers` },
+    { url: `${base}/food` },
+    { url: `${base}/apps` },
     { url: `${base}/games` },
     { url: `${base}/watched` },
     ...games.map(g => ({ url: `${base}/games/${g.slug}` })),

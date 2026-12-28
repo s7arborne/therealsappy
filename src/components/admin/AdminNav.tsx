@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, Newspaper, FolderGit2, Gamepad2, Film, Images, PenLine, Camera, Monitor, Plug, Settings,
+  LayoutDashboard, Newspaper, FolderGit2, Gamepad2, Film, Images, PenLine, Camera, Monitor, UtensilsCrossed, AppWindow, Plug, Settings,
 } from "lucide-react";
 import type { ComponentType } from "react";
 
@@ -18,6 +18,8 @@ const NAV: NavItem[] = [
   { href: "/thoughts", label: "Thoughts", Icon: PenLine },
   { href: "/photos", label: "Photos", Icon: Camera },
   { href: "/wallpapers", label: "Wallpapers", Icon: Monitor },
+  { href: "/food", label: "Food", Icon: UtensilsCrossed },
+  { href: "/apps", label: "Apps", Icon: AppWindow },
   { href: "/integrations", label: "Integrations", Icon: Plug },
   { href: "/settings", label: "Settings", Icon: Settings },
 ];

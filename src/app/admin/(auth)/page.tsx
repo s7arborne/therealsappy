@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 import { getCounts } from "@/lib/content";
 import { ADMIN_PATH } from "@/lib/auth";
 import Link from "next/link";
-import { Newspaper, FolderGit2, Gamepad2, Film, PenLine, Camera, Monitor, ArrowUpRight } from "lucide-react";
+import { Newspaper, FolderGit2, Gamepad2, Film, PenLine, Camera, Monitor, UtensilsCrossed, AppWindow, ArrowUpRight } from "lucide-react";
 import type { ComponentType } from "react";
 
 export default async function AdminDashboard() {
@@ -15,6 +15,8 @@ export default async function AdminDashboard() {
     { label: "Thoughts", count: counts.thoughts, href: `/${ADMIN_PATH}/thoughts`, Icon: PenLine },
     { label: "Photos", count: counts.photos, href: `/${ADMIN_PATH}/photos`, Icon: Camera },
     { label: "Wallpapers", count: counts.wallpapers, href: `/${ADMIN_PATH}/wallpapers`, Icon: Monitor },
+    { label: "Food", count: counts.food, href: `/${ADMIN_PATH}/food`, Icon: UtensilsCrossed },
+    { label: "Apps", count: counts.apps, href: `/${ADMIN_PATH}/apps`, Icon: AppWindow },
   ];
 
   return (
