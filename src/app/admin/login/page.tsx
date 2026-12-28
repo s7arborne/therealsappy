@@ -17,7 +17,7 @@ export default async function LoginPage({
   }
 
   return (
-    <div style={{
+    <main style={{
       minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center",
       background: "var(--bg)", color: "var(--fg)",
     }}>
@@ -40,7 +40,7 @@ export default async function LoginPage({
               style={{
                 width: "100%", padding: "10px 12px", borderRadius: 10,
                 background: "var(--glass)", border: "1px solid var(--glass-bd)",
-                color: "var(--fg)", fontSize: 14, outline: "none",
+                color: "var(--fg)", fontSize: 14,
               }}
             />
           </div>
@@ -59,6 +59,6 @@ export default async function LoginPage({
           </button>
         </form>
       </div>
-    </div>
+    </main>
   );
 }

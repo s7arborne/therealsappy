@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import { AdminTable } from "@/components/admin/AdminTable";
 import { AdminDialog } from "@/components/admin/AdminDialog";
-import { FieldWrap, Input, Textarea, ToggleField, SubmitButton } from "@/components/admin/FormField";
+import { FieldWrap, Input, Textarea, ToggleField, SaveBar } from "@/components/admin/FormField";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { createUpdate, updateUpdate, deleteUpdate, toggleUpdateVisible, reorderUpdates } from "@/lib/actions/updates";
 import { toast } from "sonner";
@@ -43,7 +43,7 @@ export function UpdatesClient({ updates }: { updates: Update[] }) {
   const cols = [
     { key: "iconUrl", header: "", render: (r: Update) => <span style={{ fontSize: 18 }}>{r.iconUrl || "◆"}</span> },
     { key: "title", header: "Title", render: (r: Update) => <span style={{ fontWeight: 600 }}>{r.title}</span> },
-    { key: "date", header: "Date", render: (r: Update) => format(new Date(r.date), "MMM yyyy") },
+    { key: "date", header: "Date", wide: true, render: (r: Update) => format(new Date(r.date), "MMM yyyy") },
   ];
 
   const current = editing ?? { id: "", title: "", description: "", iconUrl: "", imageUrl: "", link: "", date: new Date().toISOString().slice(0,10), visible: true, order: updates.length, createdAt: new Date() };
@@ -65,13 +65,12 @@ export function UpdatesClient({ updates }: { updates: Update[] }) {
         <form onSubmit={handleSubmit}>
           <FieldWrap label="Title"><Input name="title" defaultValue={current.title} required /></FieldWrap>
           <FieldWrap label="Description"><Textarea name="description" defaultValue={current.description} required /></FieldWrap>
-          <FieldWrap label="Icon (emoji/symbol)"><Input name="iconUrl" defaultValue={current.iconUrl} placeholder="◆" /></FieldWrap>
-          <FieldWrap label="Image"><ImageUpload name="imageUrl" defaultValue={current.imageUrl} /></FieldWrap>
-          <FieldWrap label="Link URL"><Input name="link" defaultValue={current.link} /></FieldWrap>
-          <FieldWrap label="Date"><Input name="date" type="date" defaultValue={new Date(current.date).toISOString().slice(0,10)} required /></FieldWrap>
+          <FieldWrap label="Icon (emoji/symbol)" half><Input name="iconUrl" defaultValue={current.iconUrl} placeholder="◆" /></FieldWrap>
+          <FieldWrap label="Image" half><ImageUpload name="imageUrl" defaultValue={current.imageUrl} /></FieldWrap>
+          <FieldWrap label="Link" half><Input name="link" defaultValue={current.link} /></FieldWrap>
+          <FieldWrap label="Date" half><Input name="date" type="date" defaultValue={new Date(current.date).toISOString().slice(0,10)} required /></FieldWrap>
           <input name="order" type="hidden" defaultValue={current.order} />
-          <ToggleField name="visible" label="Visible" defaultChecked={current.visible} />
-          <SubmitButton loading={pending} />
+          <SaveBar loading={pending}><ToggleField name="visible" label="Visible" defaultChecked={current.visible} /></SaveBar>
         </form>
       </AdminDialog>
     </div>

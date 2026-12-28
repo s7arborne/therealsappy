@@ -1,35 +1,29 @@
 import { NextResponse } from "next/server";
-import { put } from "@vercel/blob";
-import { requireAdmin } from "@/lib/auth";
+import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
+import { isAdmin } from "@/lib/auth";
+import { MAX_PDF_BYTES, MAX_UPLOAD_BYTES, UPLOAD_TYPES } from "@/lib/upload-limits";
 
-const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
-const ALLOWED = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif", "image/svg+xml"];
-
+// Hands the admin's browser a short-lived token, so files go straight to Blob
+// instead of through this function (which can't accept more than 4.5 MB).
 export async function POST(request: Request) {
-  // Throws a redirect for unauthenticated callers.
-  await requireAdmin();
-
+  if (!(await isAdmin())) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
   if (!process.env.BLOB_READ_WRITE_TOKEN) {
-    return NextResponse.json({ error: "Blob storage is not configured (BLOB_READ_WRITE_TOKEN missing)." }, { status: 500 });
+    return NextResponse.json({ error: "Blob storage is not configured (BLOB_READ_WRITE_TOKEN missing)." }, { status: 503 });
   }
 
-  const form = await request.formData();
-  const file = form.get("file");
-
-  if (!(file instanceof File) || file.size === 0) {
-    return NextResponse.json({ error: "No file provided." }, { status: 400 });
+  try {
+    const body = (await request.json()) as HandleUploadBody;
+    const result = await handleUpload({
+      request,
+      body,
+      onBeforeGenerateToken: async pathname => {
+        if (!/^uploads\/[\w.-]+$/.test(pathname)) throw new Error("Unexpected file name.");
+        if (pathname.endsWith(".pdf")) return { allowedContentTypes: ["application/pdf"], maximumSizeInBytes: MAX_PDF_BYTES, addRandomSuffix: true };
+        return { allowedContentTypes: UPLOAD_TYPES, maximumSizeInBytes: MAX_UPLOAD_BYTES, addRandomSuffix: true };
+      },
+    });
+    return NextResponse.json(result);
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : "Upload failed." }, { status: 400 });
   }
-  if (!ALLOWED.includes(file.type)) {
-    return NextResponse.json({ error: "Unsupported image type." }, { status: 400 });
-  }
-  if (file.size > MAX_BYTES) {
-    return NextResponse.json({ error: "Image too large (max 8 MB)." }, { status: 400 });
-  }
-
-  const blob = await put(`uploads/${file.name}`, file, {
-    access: "public",
-    addRandomSuffix: true,
-  });
-
-  return NextResponse.json({ url: blob.url });
 }

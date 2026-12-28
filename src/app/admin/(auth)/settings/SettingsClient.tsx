@@ -1,9 +1,12 @@
 "use client";
 import { useState, useTransition } from "react";
-import { FieldWrap, Input, Textarea, ToggleField, SubmitButton } from "@/components/admin/FormField";
+import { FieldWrap, Input, Select, Textarea, ToggleField, SaveBar, SubmitButton } from "@/components/admin/FormField";
 import { AdminDialog } from "@/components/admin/AdminDialog";
 import { AdminTable } from "@/components/admin/AdminTable";
 import { updateSettings, createSocial, updateSocial, deleteSocial, reorderSocials } from "@/lib/actions/settings";
+import { useUnsavedChanges } from "@/components/admin/useUnsavedChanges";
+import { PlatformIcon } from "@/components/public/PlatformIcon";
+import { PLATFORMS } from "@/lib/socials";
 import { toast } from "sonner";
 import type { SiteSettings, Social } from "@prisma/client";
 import { useRouter } from "next/navigation";
@@ -13,6 +16,7 @@ export function SettingsClient({ settings, socials }: { settings: SiteSettings |
   const [pending, startTransition] = useTransition();
   const [editingSocial, setEditingSocial] = useState<Social | null>(null);
   const [creatingS, setCreatingS] = useState(false);
+  const { markDirty, markSaved } = useUnsavedChanges();
 
   const s = settings ?? { id: "default", name: "", logoText: "", tagline: "", introMd: "", githubEnabled: false, letterboxdEnabled: false, updatedAt: new Date() };
 
@@ -29,7 +33,7 @@ export function SettingsClient({ settings, socials }: { settings: SiteSettings |
           githubEnabled: fd.get("githubEnabled") === "on",
           letterboxdEnabled: fd.get("letterboxdEnabled") === "on",
         });
-        toast.success("Settings saved"); router.refresh();
+        toast.success("Settings saved"); markSaved(); router.refresh();
       } catch { toast.error("Failed"); }
     });
   };
@@ -55,9 +59,9 @@ export function SettingsClient({ settings, socials }: { settings: SiteSettings |
   };
 
   const socialCols = [
-    { key: "platform", header: "Platform", render: (r: Social) => <span style={{ fontWeight: 600 }}>{r.platform}</span> },
-    { key: "label", header: "Label" },
-    { key: "url", header: "URL", render: (r: Social) => <a href={r.url} target="_blank" rel="noopener" style={{ color: "var(--accent)" }}>↗</a> },
+    { key: "platform", header: "", render: (r: Social) => <PlatformIcon platform={r.platform} /> },
+    { key: "label", header: "Label", render: (r: Social) => <span style={{ fontWeight: 600 }}>{r.label}</span> },
+    { key: "url", header: "URL", wide: true, render: (r: Social) => <a href={r.url} target="_blank" rel="noopener" style={{ color: "var(--muted)", wordBreak: "break-all" }}>{r.url}</a> },
   ];
 
   const cs = editingSocial ?? { id: "", platform: "", label: "", url: "", handle: "", visible: true, order: socials.length };
@@ -68,13 +72,13 @@ export function SettingsClient({ settings, socials }: { settings: SiteSettings |
 
       <section style={{ marginBottom: 48 }}>
         <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 20 }}>Site Identity</h2>
-        <form onSubmit={handleSettings} style={{ maxWidth: 520 }}>
+        <form onSubmit={handleSettings} onInput={markDirty} style={{ maxWidth: 520 }}>
           <FieldWrap label="Display Name"><Input name="name" defaultValue={s.name} required /></FieldWrap>
           <FieldWrap label="Logo Text (Caveat font)"><Input name="logoText" defaultValue={s.logoText} required /></FieldWrap>
           <FieldWrap label="Tagline"><Input name="tagline" defaultValue={s.tagline} /></FieldWrap>
           <FieldWrap label="Intro (Markdown)"><Textarea name="introMd" defaultValue={s.introMd} style={{ minHeight: 100 }} /></FieldWrap>
           <ToggleField name="githubEnabled" label="GitHub integration enabled" defaultChecked={s.githubEnabled} />
-          <ToggleField name="letterboxdEnabled" label="Letterboxd integration enabled" defaultChecked={s.letterboxdEnabled} />
+          <ToggleField name="letterboxdEnabled" label="Show my Letterboxd diary in Watched (uses the Letterboxd social link below)" defaultChecked={s.letterboxdEnabled} />
           <SubmitButton loading={pending} />
         </form>
       </section>
@@ -90,13 +94,16 @@ export function SettingsClient({ settings, socials }: { settings: SiteSettings |
           onReorder={async ids => { await reorderSocials(ids); router.refresh(); }} />
         <AdminDialog title={editingSocial ? "Edit Social" : "Add Social"} open={!!editingSocial || creatingS} onClose={() => { setEditingSocial(null); setCreatingS(false); }}>
           <form onSubmit={handleSocialSubmit}>
-            <FieldWrap label="Platform (e.g. twitter, github, email)"><Input name="platform" defaultValue={cs.platform} required /></FieldWrap>
-            <FieldWrap label="Label"><Input name="label" defaultValue={cs.label} required /></FieldWrap>
-            <FieldWrap label="URL"><Input name="url" defaultValue={cs.url} required /></FieldWrap>
-            <FieldWrap label="Handle"><Input name="handle" defaultValue={cs.handle} /></FieldWrap>
+            <FieldWrap label="Platform (sets the icon)" half>
+              <Select name="platform" defaultValue={cs.platform || "link"} required>
+                {PLATFORMS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
+              </Select>
+            </FieldWrap>
+            <FieldWrap label="Label" half><Input name="label" defaultValue={cs.label} required /></FieldWrap>
+            <FieldWrap label="URL" half><Input name="url" defaultValue={cs.url} required pattern="(https?://|mailto:).+" title="Start with https://, or mailto: for email" /></FieldWrap>
+            <FieldWrap label="Handle" half><Input name="handle" defaultValue={cs.handle} /></FieldWrap>
             <input name="order" type="hidden" defaultValue={cs.order} />
-            <ToggleField name="visible" label="Visible" defaultChecked={cs.visible} />
-            <SubmitButton loading={pending} />
+            <SaveBar loading={pending}><ToggleField name="visible" label="Visible" defaultChecked={cs.visible} /></SaveBar>
           </form>
         </AdminDialog>
       </section>

@@ -1,0 +1,19 @@
+{
+  "tokenErrors": {
+    "expired": { "status": 400, "body": { "error": "invalid_grant", "error_description": "Refresh token expired" } },
+    "badKeys": { "status": 400, "body": { "error": "invalid_client", "error_description": "Invalid client secret" } },
+    "limited": { "status": 429, "body": null },
+    "down": { "status": 503, "body": "upstream error" }
+  },
+  "profile": { "id": "someone", "account_id": "abc", "display_name": "Someone", "external_urls": { "spotify": "https://open.spotify.com/user/someone" }, "images": [{ "url": "https://i.scdn.co/image/small", "width": 64 }, { "url": "https://i.scdn.co/image/big", "width": 300 }] },
+  "topTracks": { "items": [
+    { "id": "t1", "name": "First", "external_urls": { "spotify": "https://open.spotify.com/track/t1" }, "artists": [{ "name": "A" }, { "name": "B" }], "album": { "images": [{ "url": "https://i.scdn.co/image/640", "width": 640 }, { "url": "https://i.scdn.co/image/300", "width": 300 }, { "url": "https://i.scdn.co/image/64", "width": 64 }] } },
+    null,
+    { "id": "t2", "name": "Second", "external_urls": { "spotify": "https://open.spotify.com/track/t2" }, "artists": [], "album": { "images": [] } }
+  ] },
+  "playlists": { "next": null, "items": [
+    { "id": "p1", "name": "Mix", "public": false, "external_urls": { "spotify": "https://open.spotify.com/playlist/p1" }, "images": [{ "url": "https://mosaic.scdn.co/640/x", "width": null }] },
+    { "id": "p2", "name": "Empty", "public": true, "external_urls": { "spotify": "https://open.spotify.com/playlist/p2" }, "images": null },
+    { "id": "p3", "name": "Odd link", "external_urls": { "spotify": "https://evil.test/p3" }, "images": [{ "url": "https://evil.test/x.jpg" }] }
+  ] }
+}

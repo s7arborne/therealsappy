@@ -2,7 +2,12 @@ import "dotenv/config";
 import { db } from "../src/lib/db";
 
 async function main() {
-  // Clear content so seed is safe to re-run
+  // This replaces everything on the site, so refuse when there is something to lose.
+  const existing = (await db.thought.count()) + (await db.game.count()) + (await db.project.count()) + (await db.update.count());
+  if (existing > 0 && process.env.SEED_OVERWRITE !== "yes") {
+    throw new Error("This database already has content and seeding would delete it. Set SEED_OVERWRITE=yes only if you mean to wipe it.");
+  }
+
   await db.thought.deleteMany();
   await db.watched.deleteMany();
   await db.game.deleteMany();
@@ -40,7 +45,7 @@ async function main() {
       { platform: "instagram", label: "Instagram", url: "https://instagram.com/therealsappy", handle: "therealsappy", order: 2 },
       { platform: "linkedin", label: "LinkedIn", url: "https://linkedin.com/in/saptarshi", handle: "saptarshi", order: 3 },
       { platform: "github", label: "GitHub", url: "https://github.com/therealsappy", handle: "therealsappy", order: 4 },
-      { platform: "letterboxd", label: "Letterboxd", url: "https://letterboxd.com/therealsappy", handle: "therealsappy", order: 5 },
+      { platform: "letterboxd", label: "Letterboxd", url: "https://letterboxd.com/s7arborne", handle: "s7arborne", order: 5 },
     ],
   });
 

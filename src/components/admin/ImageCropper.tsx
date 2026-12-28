@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 type Rect = { x: number; y: number; w: number; h: number };
 
@@ -48,7 +49,7 @@ export function ImageCropper({ file, onCancel, onCropped }: {
   const onImgLoad = () => {
     const img = imgRef.current;
     if (!img || !img.naturalWidth) return;
-    const scale = Math.min(460 / img.naturalWidth, 420 / img.naturalHeight, 1);
+    const scale = Math.min(Math.min(460, window.innerWidth - 72) / img.naturalWidth, Math.min(420, window.innerHeight - 270) / img.naturalHeight, 1);
     const w = Math.round(img.naturalWidth * scale);
     const h = Math.round(img.naturalHeight * scale);
     const d = { w, h };
@@ -105,8 +106,8 @@ export function ImageCropper({ file, onCancel, onCropped }: {
     canvas.toBlob(b => { if (b) onCropped(b); else setBusy(false); }, type, 0.92);
   };
 
-  return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}>
+  return createPortal(
+    <div style={{ position: "fixed", inset: 0, zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
       <div className="admin-overlay" style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,.78)", backdropFilter: "blur(4px)" }} onClick={onCancel} />
       <div className="glass admin-modal" style={{ position: "relative", zIndex: 1, padding: 24, borderRadius: 20, background: "var(--panel)", maxWidth: "95vw" }}>
         <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 4 }}>Crop image</h2>
@@ -125,7 +126,7 @@ export function ImageCropper({ file, onCancel, onCropped }: {
           ))}
         </div>
 
-        <div style={{ position: "relative", width: display.w || 460, height: display.h || 300, margin: "0 auto",
+        <div style={{ position: "relative", width: display.w || "min(460px, 78vw)", height: display.h || 300, margin: "0 auto",
           touchAction: "none", userSelect: "none", background: "var(--glass)", borderRadius: 8, overflow: "hidden" }}>
           {src && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -141,7 +142,7 @@ export function ImageCropper({ file, onCancel, onCropped }: {
               <div onPointerDown={startDrag("move")}
                 style={{ position: "absolute", left: rect.x, top: rect.y, width: rect.w, height: rect.h,
                   border: "2px solid #fff", boxShadow: "0 0 0 1px rgba(0,0,0,.4)", cursor: "move", boxSizing: "border-box" }}>
-                <div onPointerDown={startDrag("resize")}
+                <div onPointerDown={startDrag("resize")} className="crop-grip"
                   style={{ position: "absolute", right: -HANDLE / 2, bottom: -HANDLE / 2, width: HANDLE, height: HANDLE,
                     background: "var(--accent)", borderRadius: 3, cursor: "nwse-resize", border: "2px solid #fff" }} />
               </div>
@@ -159,6 +160,7 @@ export function ImageCropper({ file, onCancel, onCropped }: {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

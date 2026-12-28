@@ -1,39 +1,26 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { SquarePen, Copy, Check, X } from "lucide-react";
 import type { Social } from "@prisma/client";
-
-function PlatformIcon({ platform }: { platform: string }) {
-  const s = { width: 18, height: 18, stroke: "currentColor", strokeWidth: 1.7, fill: "none" as const, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-  switch (platform) {
-    case "twitter": return <svg viewBox="0 0 24 24" {...s}><path d="M4 3h4l5 7 5-7h2l-6 8 7 10h-4l-5-7-6 7H3l7-8z" fill="currentColor" stroke="none"/></svg>;
-    case "instagram": return <svg viewBox="0 0 24 24" {...s}><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r=".8" fill="currentColor"/></svg>;
-    case "linkedin": return <svg viewBox="0 0 24 24" {...s}><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10v6M8 7v.01M12 16v-3.5a2 2 0 0 1 4 0V16"/></svg>;
-    case "github": return <svg viewBox="0 0 24 24" {...s}><path d="M9 19c-4 1.5-4-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6 0C6.1 3.3 5 3.6 5 3.6a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 3.5 10c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>;
-    case "letterboxd": return <svg viewBox="0 0 24 24" {...s}><circle cx="7" cy="12" r="3.2"/><circle cx="12" cy="12" r="3.2"/><circle cx="17" cy="12" r="3.2"/></svg>;
-    default: return <svg viewBox="0 0 24 24" {...s}><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>;
-  }
-}
+import { shortcutBlocked } from "@/lib/shortcuts";
+import { profileSocials } from "@/lib/socials";
+import { PlatformIcon } from "./PlatformIcon";
 
 export function ContactModal({ socials }: { socials: Social[] }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const email = socials.find(s => s.platform === "email");
-  const others = socials.filter(s => s.platform !== "email");
+  const others = profileSocials(socials);
 
   const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
     const onOpen = () => setOpen(true);
     const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null;
-      const typing = t && t.closest("input,textarea,[contenteditable='true']");
-      if (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (e.key === "/" && !shortcutBlocked(e)) {
         e.preventDefault();
-        setOpen(o => !o);
-      } else if (e.key === "Escape") {
-        setOpen(false);
+        setOpen(true);
       }
     };
     window.addEventListener("open-contact", onOpen);
@@ -43,6 +30,17 @@ export function ContactModal({ socials }: { socials: Social[] }) {
       window.removeEventListener("keydown", onKey);
     };
   }, []);
+
+  // A native modal keeps the keyboard inside, closes on Escape and returns focus to the opener.
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const el = dialog.current;
+    if (!open || !el) return;
+    const opener = document.activeElement as HTMLElement | null;
+    el.showModal();
+    // The dialog has already left the page by now, so focus has to be handed back here.
+    return () => { el.close(); opener?.focus(); };
+  }, [open]);
 
   const copyEmail = async () => {
     if (!email) return;
@@ -66,15 +64,18 @@ export function ContactModal({ socials }: { socials: Social[] }) {
   const rowSub: React.CSSProperties = { color: "var(--muted)", fontSize: 13.5, marginTop: 4 };
 
   return (
-    <div
+    <dialog
+      ref={dialog}
+      className="contact-dialog"
+      onCancel={e => { e.preventDefault(); close(); }}
       onClick={close}
       style={{
-        position: "fixed", inset: 0, zIndex: 60,
+        position: "fixed", inset: 0,
         background: "rgba(0,0,0,.55)", WebkitBackdropFilter: "blur(6px)", backdropFilter: "blur(6px)",
         display: "grid", placeItems: "center", padding: 24,
         animation: "pageEnter .2s var(--ease) both",
       }}
-      role="dialog" aria-modal="true" aria-label="Contact"
+      aria-label="Contact"
     >
       <div
         onClick={e => e.stopPropagation()}
@@ -119,7 +120,7 @@ export function ContactModal({ socials }: { socials: Social[] }) {
             </div>
             <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
               {others.map(s => (
-                <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" className="contact-social"
+                <a key={s.id} href={s.url} target="_blank" rel="me noopener noreferrer" className="contact-social"
                   style={{ display: "flex", alignItems: "center", gap: 7, color: "var(--muted)", fontSize: 13.5, fontWeight: 500, textDecoration: "none" }}>
                   <PlatformIcon platform={s.platform} />
                   {s.label}
@@ -129,6 +130,6 @@ export function ContactModal({ socials }: { socials: Social[] }) {
           </div>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }

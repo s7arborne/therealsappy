@@ -17,7 +17,7 @@ export function ThemeToggle() {
   ] as const;
 
   if (!mounted) return (
-    <div style={{ display: "flex", gap: 3, padding: 4, borderRadius: 9, width: "100%",
+    <div role="group" aria-label="Theme" style={{ display: "flex", gap: 3, padding: 4, borderRadius: 9, width: "100%",
       background: "var(--glass)", border: "1px solid var(--glass-bd)",
       boxShadow: "inset 0 1px 0 var(--glass-hi)", backdropFilter: "blur(12px)" }}>
       {modes.map(m => <button key={m.key} style={{ fontFamily: "var(--sans)", fontSize: 12.5,
@@ -27,7 +27,7 @@ export function ThemeToggle() {
   );
 
   return (
-    <div style={{ display: "flex", gap: 3, padding: 4, borderRadius: 9, width: "100%",
+    <div role="group" aria-label="Theme" style={{ display: "flex", gap: 3, padding: 4, borderRadius: 9, width: "100%",
       background: "var(--glass)", border: "1px solid var(--glass-bd)",
       boxShadow: "inset 0 1px 0 var(--glass-hi)",
       WebkitBackdropFilter: "blur(12px)", backdropFilter: "blur(12px)" }}>

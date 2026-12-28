@@ -29,12 +29,15 @@ export async function verifySession(token: string): Promise<boolean> {
   }
 }
 
-export async function requireAdmin(): Promise<void> {
+export async function isAdmin(): Promise<boolean> {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE)?.value;
-  if (!token || !(await verifySession(token))) {
-    redirect(`/${ADMIN_PATH}/login`);
-  }
+  return !!token && verifySession(token);
+}
+
+/** For pages and server actions. Route handlers should check isAdmin and answer 401. */
+export async function requireAdmin(): Promise<void> {
+  if (!(await isAdmin())) redirect(`/${ADMIN_PATH}/login`);
 }
 
 export async function login(password: string): Promise<boolean> {
