@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { findSavedFilm, letterboxdSlug, parseLetterboxdFeed, type FeedEntry } from "../src/lib/letterboxd";
-import { htmlToText } from "../src/lib/markdown";
+import { htmlToText, textToReview } from "../src/lib/markdown";
 
 const read = (name: string) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 
@@ -52,4 +52,9 @@ test("takes the film from a Letterboxd link", () => {
   assert.equal(letterboxdSlug("https://letterboxd.com/film/drive-2011/"), "drive-2011");
   assert.equal(letterboxdSlug("https://letterboxd.com/someone/film/wonka/1/"), "wonka");
   assert.equal(letterboxdSlug("https://example.com/film/wonka/"), "");
+});
+
+test("a review typed by hand is saved as safe paragraphs", () => {
+  assert.equal(textToReview("One <b>\n\nTwo & three "), "<p>One &lt;b&gt;</p><p>Two &amp; three</p>");
+  assert.equal(textToReview("  "), "");
 });

@@ -40,6 +40,12 @@ export function sanitizeReview(html: string): string {
   }).trim();
 }
 
+/** Turns a review typed as plain text into the same simple HTML the feed has. */
+export function textToReview(text: string): string {
+  const escaped = text.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return escaped ? escaped.split(/\n+/).map(line => `<p>${line.trim()}</p>`).join("") : "";
+}
+
 /** The words of an HTML snippet, for short excerpts. */
 export function htmlToText(html: string): string {
   const spaced = html.replace(/<(\/p|br\s*\/?|\/blockquote)>/gi, " $&");

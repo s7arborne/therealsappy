@@ -4,9 +4,9 @@ import { formatDay } from "@/lib/dates";
 import { PosterCard } from "./PosterCard";
 import { RatingStars } from "./RatingStars";
 
-export function LastWatched({ films }: { films: Watched[] }) {
+export function LastWatched({ films, large = false }: { films: Watched[]; large?: boolean }) {
   return (
-    <div className="poster-grid top-four">
+    <div className={`poster-grid ${large ? "top-four" : "top-four-row"}`}>
       {films.map(f => (
         <PosterCard key={f.id} href={f.link || "/watched"} image={f.posterUrl}
           title={`${f.filmTitle}${f.year ? ` (${f.year})` : ""}`}
@@ -21,9 +21,9 @@ export function LastWatched({ films }: { films: Watched[] }) {
   );
 }
 
-export function Watchlist({ films }: { films: WatchlistFilm[] }) {
+export function Watchlist({ films, large = false }: { films: WatchlistFilm[]; large?: boolean }) {
   return (
-    <div className="poster-grid top-four">
+    <div className={`poster-grid ${large ? "top-four" : "top-four-row"}`}>
       {films.map(f => (
         <PosterCard key={f.slug} href={`https://letterboxd.com/film/${f.slug}/`}
           image={f.posterUrl} title={f.filmTitle} meta={f.year || undefined} />

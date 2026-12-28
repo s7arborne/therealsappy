@@ -34,7 +34,7 @@ export default async function WatchedPage() {
         {recent.length > 0 && (
           <section className="page-section">
             <SectionHeader title="Last Watched" />
-            <LastWatched films={recent} />
+            <LastWatched films={recent} large />
           </section>
         )}
 
@@ -48,7 +48,7 @@ export default async function WatchedPage() {
         {watchlist.length > 0 && (
           <section className="page-section">
             <SectionHeader title="Watchlist" />
-            <Watchlist films={watchlist} />
+            <Watchlist films={watchlist} large />
           </section>
         )}
 
