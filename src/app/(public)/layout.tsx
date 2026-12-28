@@ -5,6 +5,9 @@ import { MobileNav } from "@/components/public/MobileNav";
 import { KeyboardNav } from "@/components/public/KeyboardNav";
 import { ContactModal } from "@/components/public/ContactModal";
 
+// The menus show contact links from the database, so pages without data of their own refresh too.
+export const revalidate = 60;
+
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const [settings, socials] = await Promise.all([
     getSiteSettings(),

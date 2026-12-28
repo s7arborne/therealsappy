@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hanken_Grotesk, Caveat } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
+import { DEFAULT_OG_IMAGE } from "@/lib/site";
 import "./globals.css";
 
 // To swap to a licensed font: replace this with next/font/local and point to the font file
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
     siteName: "therealsappy",
     images: [
       {
-        url: "https://ob9yjbmfuxrcmnyz.public.blob.vercel-storage.com/uploads/Drive-movie-guide-sbK7Z6UEDADAhRDIV5hECchaTUNDYi.jpeg",
+        url: DEFAULT_OG_IMAGE,
       },
     ],
   },

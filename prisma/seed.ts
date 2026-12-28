@@ -2,7 +2,12 @@ import "dotenv/config";
 import { db } from "../src/lib/db";
 
 async function main() {
-  // Clear content so seed is safe to re-run
+  // This replaces everything on the site, so refuse when there is something to lose.
+  const existing = (await db.thought.count()) + (await db.game.count()) + (await db.project.count()) + (await db.update.count());
+  if (existing > 0 && process.env.SEED_OVERWRITE !== "yes") {
+    throw new Error("This database already has content and seeding would delete it. Set SEED_OVERWRITE=yes only if you mean to wipe it.");
+  }
+
   await db.thought.deleteMany();
   await db.watched.deleteMany();
   await db.game.deleteMany();

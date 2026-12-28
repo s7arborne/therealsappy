@@ -2,7 +2,7 @@
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { normalizePosterUrl } from "@/lib/letterboxd";
-import { revalidatePath } from "next/cache";
+import { revalidateSite } from "@/lib/revalidate";
 import { z } from "zod";
 
 type Result = { ok: true; message: string } | { ok: false; error: string };
@@ -14,10 +14,6 @@ const ImportSchema = z.object({
   posters: z.array(z.object({ slug: Slug, url: z.string().max(500), custom: z.boolean() })).max(300),
   favorites: z.array(z.object({ slug: Slug, name: z.string().min(1).max(300), url: z.string().max(500) })).max(4),
 });
-
-function refresh() {
-  for (const path of ["/", "/watched", "/top-4"]) revalidatePath(path);
-}
 
 export async function importFromLetterboxd(text: string): Promise<Result> {
   await requireAdmin();
@@ -48,7 +44,7 @@ export async function importFromLetterboxd(text: string): Promise<Result> {
     db.letterboxdPoster.createMany({ data: custom }),
     ...(favorites.length ? [db.favoriteFilm.deleteMany(), db.favoriteFilm.createMany({ data: favorites })] : []),
   ]);
-  refresh();
+  revalidateSite();
   return { ok: true, message: `Imported ${custom.length} custom posters${favorites.length ? " and your Top 4" : ""}` };
 }
 
@@ -62,13 +58,13 @@ export async function savePoster(slug: string, input: string): Promise<Result> {
   if (!res?.ok || !res.headers.get("content-type")?.startsWith("image/")) return { ok: false, error: "That address didn't load an image." };
 
   await db.letterboxdPoster.upsert({ where: { slug: id }, create: { slug: id, posterUrl }, update: { posterUrl } });
-  refresh();
+  revalidateSite();
   return { ok: true, message: "Poster saved" };
 }
 
 export async function resetPoster(slug: string): Promise<Result> {
   await requireAdmin();
   await db.letterboxdPoster.deleteMany({ where: { slug: Slug.parse(slug) } });
-  refresh();
+  revalidateSite();
   return { ok: true, message: "Using the default poster" };
 }

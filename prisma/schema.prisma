@@ -10,14 +10,14 @@ datasource db {
 }
 
 model SiteSettings {
-  id               String   @id @default(cuid())
-  name             String   @default("Your Name")
-  logoText         String   @default("Your Name")
-  tagline          String   @default("")
-  introMd          String   @default("")
-  githubEnabled    Boolean  @default(false)
-  letterboxdEnabled Boolean @default(false)
-  updatedAt        DateTime @updatedAt
+  id                String   @id @default(cuid())
+  name              String   @default("Your Name")
+  logoText          String   @default("Your Name")
+  tagline           String   @default("")
+  introMd           String   @default("")
+  githubEnabled     Boolean  @default(false)
+  letterboxdEnabled Boolean  @default(false)
+  updatedAt         DateTime @updatedAt
 }
 
 model Social {
@@ -44,39 +44,76 @@ model Update {
 }
 
 model Project {
-  id          String  @id @default(cuid())
+  id          String      @id @default(cuid())
   title       String
-  tag         String  @default("")
-  url         String  @default("")
-  imageUrl    String  @default("")
-  description String  @default("")
-  featured    Boolean @default(false)
-  visible     Boolean @default(true)
-  order       Int     @default(0)
+  tag         String      @default("")
+  url         String      @default("")
+  imageUrl    String      @default("")
+  description String      @default("")
+  featured    Boolean     @default(false)
+  visible     Boolean     @default(true)
+  order       Int         @default(0)
+  slug        String?     @unique // set only when the project has a detail page
+  tags        String[]    @default([])
+  status      String      @default("")
+  repoUrl     String      @default("")
+  bodyMd      String      @default("")
+  caseStudies CaseStudy[]
 }
 
 model Game {
-  id       String  @id @default(cuid())
-  title    String
-  platform String  @default("")
-  genre    String  @default("")
-  status   String  @default("Now Playing")
-  coverUrl String  @default("")
-  rating   String  @default("")
-  visible  Boolean @default(true)
-  order    Int     @default(0)
+  id               String    @id @default(cuid())
+  title            String
+  platform         String    @default("")
+  genre            String    @default("")
+  status           String    @default("Now Playing")
+  coverUrl         String    @default("")
+  rating           String    @default("") // superseded by stars, kept for its history
+  visible          Boolean   @default(true)
+  order            Int       @default(0)
+  slug             String?   @unique
+  stars            Int? // half stars, 1-10
+  reviewMd         String    @default("")
+  hours            Float?
+  hoursOverridden  Boolean   @default(false)
+  startedAt        DateTime?
+  finishedAt       DateTime?
+  favoritePosition Int? // 1-4
+  igdbId           Int?
+  steamAppId       Int?      @unique
+  createdAt        DateTime  @default(now())
+  logs             GameLog[]
+}
+
+model GameLog {
+  id     String   @id @default(cuid())
+  gameId String
+  game   Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  date   DateTime
+  note   String   @default("")
+  stars  Int?
+  replay Boolean  @default(false)
+
+  @@index([gameId])
 }
 
 model Watched {
-  id        String   @id @default(cuid())
-  filmTitle String
-  year      String   @default("")
-  rating    String   @default("")
-  note      String   @default("")
-  link      String   @default("")
-  source    String   @default("manual")
-  watchedAt DateTime
-  visible   Boolean  @default(true)
+  id          String   @id @default(cuid())
+  filmTitle   String
+  year        String   @default("")
+  rating      String   @default("")
+  note        String   @default("")
+  link        String   @default("")
+  source      String   @default("manual")
+  watchedAt   DateTime
+  visible     Boolean  @default(true)
+  feedGuid    String?  @unique // Letterboxd RSS guid; null for films added by hand
+  slug        String   @default("")
+  posterUrl   String   @default("")
+  stars       Int? // half stars, 1-10
+  rewatch     Boolean  @default(false)
+  reviewHtml  String   @default("")
+  hasSpoilers Boolean  @default(false)
 }
 
 // Custom poster per Letterboxd film; films not listed use the feed's default.
@@ -92,6 +129,7 @@ model FavoriteFilm {
   year      String @default("")
   posterUrl String
   order     Int    @default(0)
+  tmdbId    Int?
 }
 
 model Thought {
@@ -101,9 +139,203 @@ model Thought {
   topic       String    @default("")
   imageUrl    String    @default("")
   bodyMd      String
+  type        String    @default("blog") // blog | journal
   isNew       Boolean   @default(false)
   published   Boolean   @default(false)
   publishedAt DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+}
+
+// ---------- Uploads ----------
+
+// One uploaded picture and the smaller copies made of it in the browser.
+model Media {
+  id          String      @id @default(cuid())
+  url         String      @unique // full resolution, metadata stripped
+  displayUrl  String
+  thumbUrl    String
+  width       Int
+  height      Int
+  blur        String      @default("") // tiny data URL
+  bytes       Int         @default(0)
+  contentType String      @default("")
+  name        String      @default("")
+  createdAt   DateTime    @default(now())
+  photos      Photo[]
+  wallpapers  Wallpaper[]
+}
+
+model Album {
+  id      String  @id @default(cuid())
+  title   String
+  slug    String  @unique
+  visible Boolean @default(true)
+  order   Int     @default(0)
+  photos  Photo[]
+}
+
+model Photo {
+  id        String    @id @default(cuid())
+  mediaId   String
+  media     Media     @relation(fields: [mediaId], references: [id])
+  albumId   String?
+  album     Album?    @relation(fields: [albumId], references: [id], onDelete: SetNull)
+  caption   String    @default("")
+  alt       String    @default("")
+  location  String    @default("")
+  takenAt   DateTime?
+  featured  Boolean   @default(false)
+  visible   Boolean   @default(false)
+  order     Int       @default(0)
+  createdAt DateTime  @default(now())
+
+  @@index([albumId])
+}
+
+model Wallpaper {
+  id         String   @id @default(cuid())
+  kind       String   @default("image") // image | engine
+  device     String   @default("desktop") // desktop | phone
+  title      String
+  mediaId    String?
+  media      Media?   @relation(fields: [mediaId], references: [id])
+  previewUrl String   @default("")
+  workshopId String?  @unique
+  visible    Boolean  @default(false)
+  order      Int      @default(0)
+  createdAt  DateTime @default(now())
+}
+
+// ---------- Collections ----------
+
+model AppItem {
+  id          String   @id @default(cuid())
+  name        String
+  category    String   @default("")
+  reason      String   @default("")
+  url         String   @default("")
+  iconUrl     String   @default("")
+  devices     String[] @default([]) // desktop, phone, mac
+  dailyDriver Boolean  @default(false)
+  visible     Boolean  @default(false)
+  order       Int      @default(0)
+}
+
+model FoodSpot {
+  id          String      @id @default(cuid())
+  name        String
+  status      String      @default("wishlist") // been | wishlist
+  city        String      @default("")
+  area        String      @default("")
+  cuisine     String      @default("")
+  priceLevel  Int? // 1-4
+  mapsUrl     String      @default("")
+  imageUrl    String      @default("")
+  tags        String[]    @default([])
+  stars       Int?
+  whatToOrder String      @default("")
+  notes       String      @default("")
+  whyGo       String      @default("")
+  suggestedBy String      @default("")
+  visible     Boolean     @default(false)
+  order       Int         @default(0)
+  createdAt   DateTime    @default(now())
+  visits      FoodVisit[]
+}
+
+model FoodVisit {
+  id     String   @id @default(cuid())
+  spotId String
+  spot   FoodSpot @relation(fields: [spotId], references: [id], onDelete: Cascade)
+  date   DateTime
+  note   String   @default("")
+
+  @@index([spotId])
+}
+
+model Playlist {
+  id        String  @id @default(cuid())
+  spotifyId String? @unique
+  title     String
+  url       String
+  coverUrl  String  @default("")
+  visible   Boolean @default(false)
+  order     Int     @default(0)
+}
+
+model TopTrack {
+  range     String // short_term | medium_term | long_term
+  rank      Int
+  spotifyId String
+  title     String
+  artist    String
+  url       String
+  artUrl    String @default("")
+
+  @@id([range, rank])
+}
+
+// ---------- Portfolio ----------
+
+model PortfolioProfile {
+  id        String @id @default("default")
+  introMd   String @default("")
+  resumeUrl String @default("")
+}
+
+model CaseStudy {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  role      String   @default("")
+  problemMd String   @default("")
+  workMd    String   @default("")
+  outcomeMd String   @default("")
+  coverUrl  String   @default("")
+  images    String[] @default([])
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  visible   Boolean  @default(false)
+  order     Int      @default(0)
+}
+
+model Experience {
+  id          String    @id @default(cuid())
+  title       String
+  company     String
+  url         String    @default("")
+  location    String    @default("")
+  startedAt   DateTime
+  endedAt     DateTime?
+  description String    @default("")
+  visible     Boolean   @default(false)
+  order       Int       @default(0)
+}
+
+model Skill {
+  id      String  @id @default(cuid())
+  name    String
+  group   String  @default("")
+  visible Boolean @default(false)
+  order   Int     @default(0)
+}
+
+// ---------- System ----------
+
+model Integration {
+  key             String    @id // letterboxd | spotify | steam | tmdb | igdb
+  lastSyncAt      DateTime?
+  lastError       String    @default("")
+  lastErrorAt     DateTime?
+  secret          String    @default("") // encrypted, never sent to the browser
+  secretExpiresAt DateTime?
+  data            Json      @default("{}")
+}
+
+// Which sections the homepage shows, and in what order.
+model HomeSection {
+  key     String  @id
+  visible Boolean @default(true)
+  order   Int     @default(0)
 }

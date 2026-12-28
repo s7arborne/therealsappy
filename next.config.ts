@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [{ source: "/top-4", destination: "/watched", permanent: false }];
+  },
   images: {
     remotePatterns: [
       {

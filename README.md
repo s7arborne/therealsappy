@@ -59,7 +59,7 @@ npm run db:seed
 
 `migrate dev` is for local development. On deploy or CI, use `npx prisma migrate deploy` instead (seed is optional in production).
 
-The seed (`prisma/seed.ts`) upserts site settings and replaces all public content (socials, updates, projects, games, watched films, thoughts). Safe to re-run anytime you want fresh demo data.
+The seed (`prisma/seed.ts`) upserts site settings and replaces all public content (socials, updates, projects, games, watched films, thoughts). It deletes what is there, so it refuses to run on a database that already has content unless `SEED_OVERWRITE=yes` is set.
 
 ### 4. Run the app
 
@@ -134,7 +134,10 @@ The app uses `@prisma/adapter-better-sqlite3` with a file URL from `DATABASE_URL
 | `npm run build` | Production build |
 | `npm run start` | Production server |
 | `npm run lint` | ESLint |
-| `npm run db:seed` | Run `prisma/seed.ts` via `prisma db seed` |
+| `npm run db:seed` | Fill an empty database with demo content |
+| `npm run socials` | Preview the profile links script (`-- --apply` saves them) |
+
+`npm run build` applies pending migrations to whatever `DATABASE_URL` points at. Use `npx next build` to build without touching the database schema.
 
 ## Project layout
 

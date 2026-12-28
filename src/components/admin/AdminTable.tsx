@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Trash2, Pencil, Eye, EyeOff, GripVertical, Search, Check, X } from "lucide-react";
+import { Trash2, Pencil, Eye, EyeOff, GripVertical, ArrowUp, ArrowDown, Search, Check, X } from "lucide-react";
 import { toast } from "sonner";
 
 export interface Column<T> {
@@ -46,18 +46,21 @@ export function AdminTable<T extends { id: string; visible?: boolean }>({
 
   const dragEnabled = !!onReorder && !query.trim();
 
-  const handleDrop = async () => {
-    if (!dragId || !overId || dragId === overId) { setDragId(null); setOverId(null); return; }
-    const from = rows.findIndex(r => r.id === dragId);
-    const to = rows.findIndex(r => r.id === overId);
-    if (from === -1 || to === -1) { setDragId(null); setOverId(null); return; }
+  const move = async (from: number, to: number) => {
+    if (from < 0 || to < 0 || to >= rows.length || from === to) return;
     const next = [...rows];
     const [moved] = next.splice(from, 1);
     next.splice(to, 0, moved);
     setRows(next);
-    setDragId(null); setOverId(null);
     try { await onReorder!(next.map(r => r.id)); toast.success("Order updated"); }
     catch { toast.error("Failed to reorder"); setRows(data); }
+  };
+
+  const handleDrop = () => {
+    const from = rows.findIndex(r => r.id === dragId);
+    const to = rows.findIndex(r => r.id === overId);
+    setDragId(null); setOverId(null);
+    void move(from, to);
   };
 
   return (
@@ -82,7 +85,7 @@ export function AdminTable<T extends { id: string; visible?: boolean }>({
             </tr>
           </thead>
           <tbody>
-            {filtered.map(row => (
+            {filtered.map((row, i) => (
               <tr key={row.id}
                 className={`admin-row${dragId === row.id ? " is-dragging" : ""}${overId === row.id && dragId !== row.id ? " is-drag-over" : ""}`}
                 style={{ opacity: row.visible === false ? 0.55 : 1 }}
@@ -124,6 +127,12 @@ export function AdminTable<T extends { id: string; visible?: boolean }>({
                       </>
                     ) : (
                       <>
+                        {dragEnabled && (
+                          <span className="admin-move">
+                            <button className="admin-icon-btn" aria-label="Move up" disabled={i === 0} onClick={() => move(i, i - 1)}><ArrowUp size={16} /></button>
+                            <button className="admin-icon-btn" aria-label="Move down" disabled={i === rows.length - 1} onClick={() => move(i, i + 1)}><ArrowDown size={16} /></button>
+                          </span>
+                        )}
                         {onToggleVisible && (
                           <button className="admin-icon-btn" aria-label={row.visible ? "Hide" : "Show"}
                             onClick={async () => {

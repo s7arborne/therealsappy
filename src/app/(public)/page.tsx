@@ -1,11 +1,13 @@
 import { getSiteSettings, getUpdates, getProjects, getGames, getWatched, getFavoriteFilms, getPublishedThoughts } from "@/lib/content";
 import { renderMarkdown } from "@/lib/markdown";
 import { format } from "date-fns";
+import { Bell, Code2, Film, Gamepad2, PenLine } from "lucide-react";
 import { Greeting } from "@/components/public/Greeting";
 import { TipsGrid } from "@/components/public/TipsGrid";
 import { SectionHeader } from "@/components/public/SectionHeader";
 import { DashCard } from "@/components/public/DashCard";
 import { PosterCard } from "@/components/public/PosterCard";
+import { TopFour } from "@/components/public/TopFour";
 import type { Metadata } from "next";
 
 export const revalidate = 60;
@@ -44,7 +46,7 @@ export default async function HomePage() {
           {updates.slice(0, 4).map(u => (
             <DashCard key={u.id} href={u.link || "/updates"}
               image={u.imageUrl || undefined}
-              icon={u.iconUrl || "🕸️"}
+              icon={u.iconUrl || <Bell size={16} strokeWidth={1.7} />}
               title={u.title}
               subtitle={u.description}
               meta={format(new Date(u.date), "MMM yyyy")} />
@@ -59,7 +61,7 @@ export default async function HomePage() {
           {projects.slice(0, 4).map(p => (
             <DashCard key={p.id} href={p.url || "/projects"}
               image={p.imageUrl || undefined}
-              icon="🕴️"
+              icon={<Code2 size={16} strokeWidth={1.7} />}
               title={p.title}
               subtitle={p.description || undefined}
               meta={p.tag || undefined} />
@@ -74,7 +76,7 @@ export default async function HomePage() {
           {games.slice(0, 4).map(g => (
             <DashCard key={g.id} href="/games"
               image={g.coverUrl || undefined}
-              icon="📦"
+              icon={<Gamepad2 size={16} strokeWidth={1.7} />}
               title={g.title}
               subtitle={`${g.platform}${g.genre ? ` · ${g.genre}` : ""}`}
               meta={g.status} />
@@ -89,7 +91,7 @@ export default async function HomePage() {
           {thoughts.slice(0, 4).map(t => (
             <DashCard key={t.id} href={`/thoughts/${t.slug}`}
               image={t.imageUrl || undefined}
-              icon="⭐"
+              icon={<PenLine size={16} strokeWidth={1.7} />}
               title={t.title}
               subtitle={t.topic || undefined}
               meta={t.publishedAt ? format(new Date(t.publishedAt), "MMM yyyy") : undefined} />
@@ -100,13 +102,8 @@ export default async function HomePage() {
       {/* Top 4 */}
       {favorites.length > 0 && (
         <section style={{ marginTop: 72 }}>
-          <SectionHeader title="Top 4 Films" linkLabel="View All →" linkHref="/top-4" />
-          <div className="poster-grid top-four-row">
-            {favorites.map(f => (
-              <PosterCard key={f.slug} href={`https://letterboxd.com/film/${f.slug}/`}
-                image={f.posterUrl} title={f.filmTitle} meta={f.year || undefined} />
-            ))}
-          </div>
+          <SectionHeader title="Top 4 Films" linkLabel="View All →" linkHref="/watched" />
+          <TopFour films={favorites} />
         </section>
       )}
 
@@ -126,7 +123,7 @@ export default async function HomePage() {
           <div className="dash-grid">
             {watched.slice(0, 4).map(w => (
               <DashCard key={w.id} href={w.link || "/watched"}
-                icon="🎬"
+                icon={<Film size={16} strokeWidth={1.7} />}
                 title={`${w.filmTitle}${w.year ? ` (${w.year})` : ""}`}
                 subtitle={[w.rating, w.note].filter(Boolean).join(" — ") || undefined}
                 meta={format(w.watchedAt, "MMM yyyy")} />
