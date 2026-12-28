@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { starsText } from "@/lib/stars";
-import type { InputHTMLAttributes, TextareaHTMLAttributes, SelectHTMLAttributes } from "react";
+import type { ComponentProps, InputHTMLAttributes, SelectHTMLAttributes } from "react";
 
 const fieldStyle = {
   width: "100%", padding: "9px 12px", borderRadius: 10,
@@ -25,7 +25,7 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
   return <input {...props} className={`admin-field ${className ?? ""}`} style={{ ...fieldStyle, ...props.style }} />;
 }
 
-export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return <textarea {...props} className={`admin-field ${className ?? ""}`} style={{ ...fieldStyle, minHeight: 120, resize: "vertical", ...props.style }} />;
 }
 

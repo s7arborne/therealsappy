@@ -4,7 +4,7 @@ import { ADMIN_PATH } from "@/lib/auth";
 import { SpotifyNotice } from "@/components/admin/SpotifyNotice";
 import { getSpotifyState } from "@/lib/sync/spotify";
 import Link from "next/link";
-import { Newspaper, FolderGit2, Gamepad2, Film, PenLine, Camera, Monitor, UtensilsCrossed, Music, AppWindow, ArrowUpRight } from "lucide-react";
+import { Newspaper, FolderGit2, Gamepad2, Film, PenLine, Camera, Monitor, UtensilsCrossed, Music, AppWindow, Briefcase, ArrowUpRight } from "lucide-react";
 import type { ComponentType } from "react";
 
 export default async function AdminDashboard() {
@@ -20,6 +20,7 @@ export default async function AdminDashboard() {
     { label: "Food", count: counts.food, href: `/${ADMIN_PATH}/food`, Icon: UtensilsCrossed },
     { label: "Playlists", count: counts.music, href: `/${ADMIN_PATH}/music`, Icon: Music },
     { label: "Apps", count: counts.apps, href: `/${ADMIN_PATH}/apps`, Icon: AppWindow },
+    { label: "Case studies", count: counts.caseStudies, href: `/${ADMIN_PATH}/portfolio`, Icon: Briefcase },
   ];
 
   return (

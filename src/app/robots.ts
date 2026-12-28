@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { siteUrl } from "@/lib/site";
 
 const ADMIN_PATH = process.env.ADMIN_PATH ?? "admin";
 
@@ -7,6 +8,6 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       { userAgent: "*", allow: "/", disallow: [`/${ADMIN_PATH}/`] },
     ],
-    sitemap: `${process.env.SITE_URL ?? "http://localhost:3000"}/sitemap.xml`,
+    sitemap: `${siteUrl()}/sitemap.xml`,
   };
 }

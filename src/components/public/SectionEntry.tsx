@@ -7,10 +7,11 @@ interface SectionEntryProps {
   description?: ReactNode;
   tag?: string;        // small chip beside the title
   href?: string;
+  footer?: ReactNode;  // small line under the text
   thumb?: ReactNode;   // optional leading visual (e.g. game cover)
 }
 
-export function SectionEntry({ meta, title, description, tag, href, thumb }: SectionEntryProps) {
+export function SectionEntry({ meta, title, description, tag, href, thumb, footer }: SectionEntryProps) {
   const card = (
     <div className="entry-card">
       <div className="entry-body">
@@ -21,6 +22,7 @@ export function SectionEntry({ meta, title, description, tag, href, thumb }: Sec
             {tag && <span className="entry-tag">{tag}</span>}
           </div>
           {description && <p className="entry-desc">{description}</p>}
+          {footer}
         </div>
       </div>
     </div>

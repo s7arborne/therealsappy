@@ -3,7 +3,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 
 interface DashCardProps {
-  href: string;
+  href?: string;        // left out, the card is plain
   icon?: ReactNode;
   image?: string;       // when set, renders an image-forward "media" card
   title: string;
@@ -12,7 +12,7 @@ interface DashCardProps {
 }
 
 export function DashCard({ href, icon, image, title, subtitle, meta }: DashCardProps) {
-  const internal = href.startsWith("/");
+  const internal = href?.startsWith("/");
 
   // Media variant: big image fills the card, only the title (+ small meta) shows.
   const inner = image ? (
@@ -37,6 +37,7 @@ export function DashCard({ href, icon, image, title, subtitle, meta }: DashCardP
 
   const className = image ? "dash-card dash-card-media" : "dash-card";
 
+  if (!href) return <div className={`${className} plain`}>{inner}</div>;
   if (internal) {
     return <Link href={href} className={className}>{inner}</Link>;
   }

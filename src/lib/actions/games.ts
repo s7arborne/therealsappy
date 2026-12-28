@@ -6,6 +6,7 @@ import { igdbReady, searchIgdb, type GameMatch } from "@/lib/igdb";
 import { isAllowedImage } from "@/lib/image-hosts";
 import { releaseImages } from "@/lib/media-cleanup";
 import { revalidateSite } from "@/lib/revalidate";
+import { freeSlug, slugify } from "@/lib/slug";
 import { starsText } from "@/lib/stars";
 import { steamCover, type SteamGame } from "@/lib/steam";
 import { getSteamLibrary } from "@/lib/sync/steam";
@@ -34,12 +35,10 @@ const GameSchema = z.object({
 const LogSchema = z.object({ date: z.iso.date().transform(d => new Date(d)), stars: Stars, note: z.string().trim().max(5000), replay: z.boolean() });
 
 /** A page address from the title. Accents are dropped, and repeats get a number. */
-async function freeSlug(title: string): Promise<string> {
-  const base = title.normalize("NFKD").replace(/[\u0300-\u036f'’]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "game";
-  const taken = new Set((await db.game.findMany({ where: { slug: { startsWith: base } }, select: { slug: true } })).map(g => g.slug));
-  let slug = base;
-  for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
-  return slug;
+async function gameSlug(title: string): Promise<string> {
+  const base = slugify(title) || "game";
+  const taken = (await db.game.findMany({ where: { slug: { startsWith: base } }, select: { slug: true } })).map(g => g.slug);
+  return freeSlug(base, taken);
 }
 
 async function lastOrder(): Promise<number> {
@@ -55,11 +54,11 @@ export async function saveGame(id: string | null, input: z.input<typeof GameSche
   // Hours changed by hand on a Steam game stay that way.
   if (before?.steamAppId && data.hours !== before.hours && data.hours !== null) data.hoursOverridden = true;
 
-  const fresh = before ? null : { slug: await freeSlug(data.title), order: await lastOrder() };
+  const fresh = before ? null : { slug: await gameSlug(data.title), order: await lastOrder() };
   await db.$transaction([
     ...(data.favoritePosition ? [db.game.updateMany({ where: { favoritePosition: data.favoritePosition, id: { not: id ?? undefined } }, data: { favoritePosition: null } })] : []),
     before
-      ? db.game.update({ where: { id: before.id }, data: { ...data, slug: before.slug ?? await freeSlug(data.title) } })
+      ? db.game.update({ where: { id: before.id }, data: { ...data, slug: before.slug ?? await gameSlug(data.title) } })
       : db.game.create({ data: { ...data, ...fresh! } }),
   ]);
   await releaseImages(before?.coverUrl);
@@ -135,7 +134,7 @@ export async function addSteamGames(appIds: number[], input: { status: string; v
         await db.game.update({ where: { id: mine.id }, data: { steamAppId: g.appId, coverUrl, hours: mine.hours ?? g.hours, hoursOverridden: mine.hours !== null } });
         linked++;
       } else {
-        await db.game.create({ data: { title: g.name, slug: await freeSlug(g.name), platform: "PC", status, visible, coverUrl, hours: g.hours, steamAppId: g.appId, order: order++ } });
+        await db.game.create({ data: { title: g.name, slug: await gameSlug(g.name), platform: "PC", status, visible, coverUrl, hours: g.hours, steamAppId: g.appId, order: order++ } });
         added++;
       }
     }

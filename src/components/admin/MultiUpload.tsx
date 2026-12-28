@@ -20,18 +20,20 @@ interface MultiUploadProps {
   onUploaded: (media: Media, file: File) => Promise<void>;
   /** Called when the whole queue has finished. */
   onFinished: () => void;
+  /** Told when uploading starts and stops, so a form can wait for it. */
+  onBusy?: (busy: boolean) => void;
 }
 
 /** Takes many images at once by drop or file picker, with progress and retry for each. */
-export function MultiUpload({ onUploaded, onFinished }: MultiUploadProps) {
+export function MultiUpload({ onUploaded, onFinished, onBusy }: MultiUploadProps) {
   const [items, setItems] = useState<Item[]>([]);
   const [over, setOver] = useState(false);
   const nextId = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const callbacks = useRef({ onUploaded, onFinished });
+  const callbacks = useRef({ onUploaded, onFinished, onBusy });
   const { markDirty, markSaved } = useUnsavedChanges();
 
-  useEffect(() => { callbacks.current = { onUploaded, onFinished }; });
+  useEffect(() => { callbacks.current = { onUploaded, onFinished, onBusy }; });
 
   const patch = (id: number, change: Partial<Item>) =>
     setItems(list => list.map(i => (i.id === id ? { ...i, ...change } : i)));
@@ -59,6 +61,7 @@ export function MultiUpload({ onUploaded, onFinished }: MultiUploadProps) {
 
   const wasBusy = useRef(false);
   useEffect(() => {
+    if (busy !== wasBusy.current) callbacks.current.onBusy?.(busy);
     if (busy) markDirty();
     else if (wasBusy.current) { markSaved(); callbacks.current.onFinished(); }
     wasBusy.current = busy;

@@ -1,5 +1,7 @@
 import { getSiteSettings, getUpdates, getProjects, getGames, getWatched, getFavoriteFilms, getPublishedThoughts } from "@/lib/content";
 import { renderMarkdown } from "@/lib/markdown";
+import { projectHref } from "@/lib/projects";
+import { thoughtTitle } from "@/lib/thoughts";
 import { starsText } from "@/lib/stars";
 import { format } from "date-fns";
 import { Bell, Code2, Film, Gamepad2, PenLine } from "lucide-react";
@@ -62,7 +64,7 @@ export default async function HomePage() {
         <SectionHeader title="Projects" linkLabel="View All →" linkHref="/projects" />
         <div className="dash-grid">
           {projects.slice(0, 4).map(p => (
-            <DashCard key={p.id} href={p.url || "/projects"}
+            <DashCard key={p.id} href={projectHref(p)}
               image={p.imageUrl || undefined}
               icon={<Code2 size={16} strokeWidth={1.7} />}
               title={p.title}
@@ -95,7 +97,7 @@ export default async function HomePage() {
             <DashCard key={t.id} href={`/thoughts/${t.slug}`}
               image={t.imageUrl || undefined}
               icon={<PenLine size={16} strokeWidth={1.7} />}
-              title={t.title}
+              title={thoughtTitle(t)}
               subtitle={t.topic || undefined}
               meta={t.publishedAt ? format(new Date(t.publishedAt), "MMM yyyy") : undefined} />
           ))}

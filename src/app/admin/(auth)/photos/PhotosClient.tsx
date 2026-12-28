@@ -12,12 +12,12 @@ import {
   createPhoto, deleteAlbum, deletePhotos, reorderAlbums, reorderPhotos, saveAlbum, toggleAlbumVisible, updatePhoto, updatePhotos,
 } from "@/lib/actions/photos";
 import { dayValue, formatDay } from "@/lib/dates";
+import { slugify } from "@/lib/slug";
 import { readCaptureDay } from "@/lib/exif";
 
 type PhotoRow = Photo & { media: Media; album: Album | null };
 type AlbumRow = Album & { _count: { photos: number } };
 
-const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 export function PhotosClient({ photos, albums }: { photos: PhotoRow[]; albums: AlbumRow[] }) {
   const router = useRouter();

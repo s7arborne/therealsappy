@@ -3,6 +3,11 @@ export function formatDay(date: Date): string {
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
+/** Month and year only, like "May 2026". */
+export function formatMonth(date: Date): string {
+  return date.toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+}
+
 /** The yyyy-mm-dd value for a date field. */
 export function dayValue(date: Date | null): string {
   return date ? date.toISOString().slice(0, 10) : "";

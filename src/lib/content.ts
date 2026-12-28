@@ -16,7 +16,11 @@ export async function getUpdates() {
 }
 
 export async function getProjects() {
-  return db.project.findMany({ where: { visible: true }, orderBy: { order: "asc" } });
+  return db.project.findMany({ where: { visible: true }, orderBy: [{ featured: "desc" }, { order: "asc" }] });
+}
+
+export async function getProject(slug: string) {
+  return db.project.findFirst({ where: { slug, visible: true }, include: { caseStudies: { where: { visible: true }, orderBy: { order: "asc" } } } });
 }
 
 export async function getGames() {
@@ -87,6 +91,27 @@ export async function getApps() {
   return db.appItem.findMany({ where: { visible: true }, orderBy: [{ order: "asc" }, { name: "asc" }] });
 }
 
+export async function getPortfolio() {
+  const visible = { where: { visible: true } };
+  const [profile, caseStudies, experience, skills] = await Promise.all([
+    db.portfolioProfile.findUnique({ where: { id: "default" } }),
+    db.caseStudy.findMany({ ...visible, orderBy: { order: "asc" } }),
+    db.experience.findMany({ ...visible, orderBy: { startedAt: "desc" } }),
+    db.skill.findMany({ ...visible, orderBy: { order: "asc" } }),
+  ]);
+  return { profile, caseStudies, experience, skills };
+}
+
+export async function getCaseStudy(slug: string) {
+  return db.caseStudy.findFirst({ where: { slug, visible: true }, include: { project: true } });
+}
+
+/** The stored sizes of a case study's images, in the order they were arranged. */
+export async function getCaseStudyImages(urls: string[]) {
+  const media = await db.media.findMany({ where: { displayUrl: { in: urls } } });
+  return urls.flatMap(u => media.find(m => m.displayUrl === u) ?? []);
+}
+
 /** Everything the music page shows. It comes from the last sync, never from Spotify directly. */
 export async function getMusic() {
   const [row, social, playlists, tracks] = await Promise.all([
@@ -112,7 +137,7 @@ export async function getLatestThought() {
 }
 
 export async function getCounts() {
-  const [updates, projects, games, watched, thoughts, photos, wallpapers, food, apps, music] = await Promise.all([
+  const [updates, projects, games, watched, thoughts, photos, wallpapers, food, apps, music, caseStudies] = await Promise.all([
     db.update.count({ where: { visible: true } }),
     db.project.count({ where: { visible: true } }),
     db.game.count({ where: { visible: true } }),
@@ -123,6 +148,7 @@ export async function getCounts() {
     db.foodSpot.count({ where: { visible: true } }),
     db.appItem.count({ where: { visible: true } }),
     db.playlist.count({ where: { visible: true } }),
+    db.caseStudy.count({ where: { visible: true } }),
   ]);
-  return { updates, projects, games, watched, thoughts, photos, wallpapers, food, apps, music };
+  return { updates, projects, games, watched, thoughts, photos, wallpapers, food, apps, music, caseStudies };
 }

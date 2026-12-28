@@ -1,7 +1,7 @@
 import { upload } from "@vercel/blob/client";
 import type { Media } from "@prisma/client";
 import { saveMedia } from "@/lib/actions/media";
-import { MAX_UPLOAD_BYTES, UPLOAD_TYPES } from "@/lib/upload-limits";
+import { MAX_PDF_BYTES, MAX_UPLOAD_BYTES, UPLOAD_TYPES } from "@/lib/upload-limits";
 
 const DISPLAY_EDGE = 2000;
 const THUMB_EDGE = 800;
@@ -49,12 +49,24 @@ async function sizeOf(blob: Blob): Promise<{ width: number; height: number }> {
   return size;
 }
 
+const cleanName = (name: string) => name.replace(/\.\w+$/, "").replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+
 function checkFile(file: File) {
   if (/^image\/hei[cf]/.test(file.type) || /\.hei[cf]$/i.test(file.name)) {
     throw new Error("HEIC photos can't be read by most browsers. Export it as JPEG, or set iPhone Camera → Formats → Most Compatible.");
   }
   if (!UPLOAD_TYPES.includes(file.type)) throw new Error("Use a JPEG, PNG, WebP, AVIF or GIF image.");
   if (file.size > MAX_UPLOAD_BYTES) throw new Error("Image too large (max 50 MB).");
+}
+
+/** Uploads a PDF as it is and returns its address. */
+export async function uploadPdf(file: File, onProgress?: (percent: number) => void): Promise<string> {
+  if (file.type !== "application/pdf") throw new Error("Use a PDF file.");
+  if (file.size > MAX_PDF_BYTES) throw new Error("This PDF is too large (max 10 MB).");
+  const { url } = await upload(`uploads/${cleanName(file.name) || "document"}.pdf`, file, {
+    access: "public", contentType: file.type, handleUploadUrl: "/api/admin/upload", onUploadProgress: ({ percentage }) => onProgress?.(Math.round(percentage)),
+  });
+  return url;
 }
 
 /**
@@ -79,7 +91,7 @@ export async function uploadImage(file: File, onProgress?: (percent: number) => 
     const thumb = await render(bitmap, THUMB_EDGE, "image/webp", 0.8);
     const blur = await toDataUrl(await render(bitmap, BLUR_EDGE, "image/webp", 0.5));
 
-    const base = file.name.replace(/\.\w+$/, "").replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "image";
+    const base = cleanName(file.name) || "image";
     const parts = [{ blob: full, tag: "full" }, { blob: display, tag: "display" }, { blob: thumb, tag: "thumb" }]
       .filter((p): p is { blob: Blob; tag: string } => !!p.blob);
     const total = parts.reduce((n, p) => n + p.blob.size, 0);
