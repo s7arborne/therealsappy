@@ -21,7 +21,7 @@ function Poster({ src }: { src: string }) {
     : <span style={{ display: "block", width: 56, height: 84, borderRadius: 6, background: "var(--glass)" }} />;
 }
 
-export function LetterboxdClient({ username, films, favorites, canSearch }: { username: string | null; films: Film[]; favorites: FavoriteFilm[]; canSearch: boolean }) {
+export function LetterboxdClient({ username, films, favorites }: { username: string | null; films: Film[]; favorites: FavoriteFilm[] }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [text, setText] = useState("");
@@ -77,7 +77,7 @@ export function LetterboxdClient({ username, films, favorites, canSearch }: { us
 
       <section style={{ marginBottom: 48 }}>
         <h2 style={h2}>Top 4</h2>
-        <TopFourEditor favorites={favorites} canSearch={canSearch} />
+        <TopFourEditor favorites={favorites} />
       </section>
 
       <section>

@@ -129,7 +129,7 @@ model FavoriteFilm {
   year      String @default("")
   posterUrl String
   order     Int    @default(0)
-  tmdbId    Int?
+  tmdbId    Int? // no longer used
 }
 
 model Thought {
@@ -324,7 +324,7 @@ model Skill {
 // ---------- System ----------
 
 model Integration {
-  key             String    @id // letterboxd | spotify | steam | tmdb | igdb
+  key             String    @id // letterboxd | spotify | steam | igdb
   lastSyncAt      DateTime?
   lastError       String    @default("")
   lastErrorAt     DateTime?

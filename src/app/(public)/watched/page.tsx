@@ -8,7 +8,6 @@ import { RatingStars } from "@/components/public/RatingStars";
 import { ReviewCard } from "@/components/public/ReviewCard";
 import { SectionEntry } from "@/components/public/SectionEntry";
 import { SectionHeader } from "@/components/public/SectionHeader";
-import { TmdbCredit } from "@/components/public/TmdbCredit";
 import { TopFour } from "@/components/public/TopFour";
 import { getFavoriteFilms, getWatched } from "@/lib/content";
 import { formatDay } from "@/lib/dates";
@@ -77,7 +76,6 @@ export default async function WatchedPage() {
               : undefined} />
         ))}
       </div>
-      {favorites.some(f => f.tmdbId) && <TmdbCredit />}
     </div>
   );
 }

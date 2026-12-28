@@ -20,10 +20,6 @@ const INFO: Record<IntegrationKey, { name: string; does: string; button: string;
     name: "Steam", does: "Lists your games to add, and keeps their hours up to date.", button: "Sync now",
     setup: { vars: "STEAM_API_KEY", href: "https://steamcommunity.com/dev/apikey" },
   },
-  tmdb: {
-    name: "TMDB", does: "Film search for your Top 4.", button: "Sync now",
-    setup: { vars: "TMDB_READ_TOKEN", href: "https://www.themoviedb.org/settings/api" },
-  },
   igdb: {
     name: "IGDB", does: "Game search that fills in the cover, genre and platforms.", button: "Check now",
     setup: { vars: "IGDB_CLIENT_ID and IGDB_CLIENT_SECRET", href: "https://dev.twitch.tv/console/apps" },

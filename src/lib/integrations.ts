@@ -5,24 +5,19 @@ import { spotifyReady } from "@/lib/spotify";
 import { syncLetterboxd } from "@/lib/sync/letterboxd";
 import { syncSpotify } from "@/lib/sync/spotify";
 import { syncSteam } from "@/lib/sync/steam";
-import { syncTmdb } from "@/lib/sync/tmdb";
-import { tmdbReady } from "@/lib/tmdb";
 
-export const INTEGRATION_KEYS = ["letterboxd", "spotify", "steam", "tmdb", "igdb"] as const;
+export const INTEGRATION_KEYS = ["letterboxd", "spotify", "steam", "igdb"] as const;
 export type IntegrationKey = (typeof INTEGRATION_KEYS)[number];
-
-const DAY = 24 * 60 * 60 * 1000;
 
 const SERVICES: Record<IntegrationKey, {
   ready: () => boolean;
   sync: () => Promise<{ message: string; changed: boolean }>;
-  /** How long to wait between scheduled runs. Left out, it only runs when asked. */
-  every?: number;
+  /** Runs with the hourly schedule. Left out, it only runs when asked. */
+  scheduled?: true;
 }> = {
-  letterboxd: { ready: () => true, sync: syncLetterboxd, every: 0 },
-  spotify: { ready: spotifyReady, sync: syncSpotify, every: 0 },
-  steam: { ready: steamReady, sync: syncSteam, every: 0 },
-  tmdb: { ready: tmdbReady, sync: syncTmdb, every: 30 * DAY },
+  letterboxd: { ready: () => true, sync: syncLetterboxd, scheduled: true },
+  spotify: { ready: spotifyReady, sync: syncSpotify, scheduled: true },
+  steam: { ready: steamReady, sync: syncSteam, scheduled: true },
   igdb: { ready: igdbReady, sync: async () => { await searchIgdb("Celeste"); return { message: "Connected", changed: false }; } },
 };
 
@@ -50,11 +45,9 @@ export async function runIntegration(key: IntegrationKey): Promise<{ ok: boolean
 export async function dueIntegrations(): Promise<IntegrationKey[]> {
   const [settings, rows] = await Promise.all([db.siteSettings.findUnique({ where: { id: "default" } }), db.integration.findMany()]);
   return INTEGRATION_KEYS.filter(key => {
-    const { every } = SERVICES[key];
-    if (every === undefined || !isReady(key)) return false;
+    if (!SERVICES[key].scheduled || !isReady(key)) return false;
     if (key === "letterboxd" && !settings?.letterboxdEnabled) return false;
     if (key === "spotify" && !rows.some(r => r.key === key && r.secret)) return false; // not connected
-    const last = rows.find(r => r.key === key)?.lastSyncAt?.getTime() ?? 0;
-    return Date.now() - last >= every;
+    return true;
   });
 }

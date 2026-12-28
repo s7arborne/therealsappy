@@ -2,7 +2,6 @@
 export const IMAGE_HOSTS = [
   "**.public.blob.vercel-storage.com", // uploads
   "a.ltrbxd.com", // Letterboxd posters
-  "image.tmdb.org", // film posters from TMDB
   "images.igdb.com", // game covers from IGDB
   "cdn.cloudflare.steamstatic.com", // game covers from Steam
 ];

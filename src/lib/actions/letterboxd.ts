@@ -5,7 +5,6 @@ import { isAllowedImage } from "@/lib/image-hosts";
 import { letterboxdSlug, normalizePosterUrl } from "@/lib/letterboxd";
 import { releaseImages } from "@/lib/media-cleanup";
 import { revalidateSite } from "@/lib/revalidate";
-import { getFilm, searchFilms, tmdbReady, type FilmMatch } from "@/lib/tmdb";
 import { z } from "zod";
 
 type Result = { ok: true; message: string } | { ok: false; error: string };
@@ -76,31 +75,13 @@ export async function resetPoster(slug: string): Promise<Result> {
 
 // ---------- Top 4 ----------
 
-export async function findFilms(query: string): Promise<{ films: FilmMatch[] } | { error: string }> {
-  await requireAdmin();
-  const q = z.string().trim().min(1).max(200).parse(query);
-  if (!tmdbReady()) return { error: "TMDB isn't set up yet. See Integrations." };
-  try { return { films: await searchFilms(q) }; }
-  catch (e) { return { error: e instanceof Error ? e.message : "The search failed." }; }
-}
-
-async function addFavorite(film: { slug: string; filmTitle: string; year: string; posterUrl: string; tmdbId?: number }): Promise<Result> {
+async function addFavorite(film: { slug: string; filmTitle: string; year: string; posterUrl: string }): Promise<Result> {
   const films = await db.favoriteFilm.findMany();
   if (films.length >= 4) return { ok: false, error: "You already have four. Remove one first." };
-  if (films.some(f => f.slug === film.slug || (film.tmdbId && f.tmdbId === film.tmdbId) || (f.filmTitle === film.filmTitle && f.year === film.year))) return { ok: false, error: "That film is already in your Top 4." };
+  if (films.some(f => f.slug === film.slug || (f.filmTitle === film.filmTitle && f.year === film.year))) return { ok: false, error: "That film is already in your Top 4." };
   await db.favoriteFilm.create({ data: { ...film, order: Math.max(-1, ...films.map(f => f.order)) + 1 } });
   revalidateSite();
   return { ok: true, message: `Added ${film.filmTitle}` };
-}
-
-export async function addFavoriteFromTmdb(tmdbId: number): Promise<Result> {
-  await requireAdmin();
-  const id = z.number().int().positive().parse(tmdbId);
-  let film: FilmMatch | null;
-  try { film = await getFilm(id); }
-  catch (e) { return { ok: false, error: e instanceof Error ? e.message : "TMDB couldn't be reached." }; }
-  if (!film?.posterUrl) return { ok: false, error: "TMDB has no poster for that film. Add it by hand instead." };
-  return addFavorite({ slug: `tmdb-${id}`, filmTitle: film.title, year: film.year, posterUrl: film.posterUrl, tmdbId: id });
 }
 
 const ManualFilm = z.object({

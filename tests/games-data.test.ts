@@ -3,7 +3,6 @@ import { test } from "node:test";
 import { parseIgdbGame } from "../src/lib/igdb";
 import { isAllowedImage } from "../src/lib/image-hosts";
 import { parseOwnedGames, steamProfile } from "../src/lib/steam";
-import { parseTmdbFilm } from "../src/lib/tmdb";
 
 // Shapes follow the services' documentation; there was no key to record live answers with.
 test("reads Steam profile addresses", () => {
@@ -27,13 +26,10 @@ test("explains a hidden Steam library", () => {
   for (const json of [{ response: {} }, { response: { game_count: 0 } }, {}, null]) assert.throws(() => parseOwnedGames(json), /Game details to Public/);
 });
 
-test("reads IGDB and TMDB results", () => {
+test("reads IGDB results", () => {
   assert.deepEqual(parseIgdbGame({ id: 7, name: "Celeste", first_release_date: 1516838400, cover: { image_id: "co3byy" }, genres: [{ name: "Platform" }, { name: "Indie" }], platforms: [{ name: "PC (Microsoft Windows)", abbreviation: "PC" }, { name: "Nintendo Switch", abbreviation: "Switch" }] }),
     { igdbId: 7, title: "Celeste", year: "2018", genre: "Platform, Indie", platform: "PC, Switch", coverUrl: "https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co3byy.jpg" });
   assert.deepEqual(parseIgdbGame({ id: 8, name: "Bare" }), { igdbId: 8, title: "Bare", year: "", genre: "", platform: "", coverUrl: "" });
-  assert.deepEqual(parseTmdbFilm({ id: 118, title: "Wonka", release_date: "2023-12-06", poster_path: "/a.jpg" }),
-    { tmdbId: 118, title: "Wonka", year: "2023", posterUrl: "https://image.tmdb.org/t/p/w500/a.jpg" });
-  assert.equal(parseTmdbFilm({}), null);
 });
 
 test("only allows pictures from known hosts", () => {
