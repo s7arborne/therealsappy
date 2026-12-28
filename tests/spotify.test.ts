@@ -53,6 +53,7 @@ test("reads profile, songs and playlists, keeping only Spotify's own addresses",
   assert.deepEqual(parseTracks(saved.topTracks).map(t => [t.title, t.artist, t.artUrl]), [["First", "A, B", "https://i.scdn.co/image/300"], ["Second", "", ""]]);
   assert.deepEqual(parsePlaylists(saved.playlists).map(p => [p.title, p.coverUrl, p.isPrivate]), [["Mix", "https://mosaic.scdn.co/640/x", true], ["Empty", "", false]]);
   assert.deepEqual(parseTracks({}), []);
+  assert.equal(parseTracks({ items: [...saved.topTracks.items, ...saved.topTracks.items] }).length, 2);
 });
 
 test("cleans playlist links", () => {

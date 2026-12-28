@@ -160,7 +160,7 @@ export async function getCounts() {
     db.wallpaper.count({ where: { visible: true } }),
     db.foodSpot.count({ where: { visible: true } }),
     db.appItem.count({ where: { visible: true } }),
-    db.playlist.count({ where: { visible: true } }),
+    Promise.all([db.playlist.count({ where: { visible: true } }), db.song.count({ where: { visible: true } })]).then(([a, b]) => a + b),
     db.caseStudy.count({ where: { visible: true } }),
   ]);
   return { updates, projects, games, watched, thoughts, photos, wallpapers, food, apps, music, caseStudies };

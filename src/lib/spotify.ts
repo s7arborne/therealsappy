@@ -113,7 +113,10 @@ export function parseTrack(json: unknown): Track | null {
   };
 }
 
-export const parseTracks = (json: unknown) => items(json).flatMap(t => parseTrack(t) ?? []);
+/** Spotify can list the same thing twice in one answer. */
+const once = <T extends { spotifyId: string }>(list: T[]) => [...new Map(list.map(i => [i.spotifyId, i])).values()];
+
+export const parseTracks = (json: unknown) => once(items(json).flatMap(t => parseTrack(t) ?? []));
 
 export function parsePlaylist(json: unknown): PlaylistInfo | null {
   const p = (json ?? {}) as Item;
@@ -121,7 +124,7 @@ export function parsePlaylist(json: unknown): PlaylistInfo | null {
   return { spotifyId: p.id, title: p.name, url: link(p), coverUrl: picture(p.images, 300), isPrivate: p.public === false };
 }
 
-export const parsePlaylists = (json: unknown) => items(json).flatMap(p => parsePlaylist(p) ?? []);
+export const parsePlaylists = (json: unknown) => once(items(json).flatMap(p => parsePlaylist(p) ?? []));
 
 function linkId(value: string, kind: "playlist" | "track"): string | null {
   return value.trim().match(new RegExp(`^https://open\\.spotify\\.com/(?:intl-[a-z-]+/)?${kind}/([A-Za-z0-9]{10,40})/?(?:[?#].*)?$`))?.[1] ?? null;
