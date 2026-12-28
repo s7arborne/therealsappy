@@ -6,6 +6,6 @@ import { MusicClient } from "./MusicClient";
 
 export default async function MusicPage() {
   await requireAdmin();
-  const [playlists, spotify] = await Promise.all([db.playlist.findMany({ orderBy: { order: "asc" } }), getSpotifyState()]);
-  return <MusicClient playlists={playlists} spotify={spotify} integrations={`/${ADMIN_PATH}/integrations`} />;
+  const [songs, playlists, spotify] = await Promise.all([db.song.findMany({ orderBy: { order: "asc" } }), db.playlist.findMany({ orderBy: { order: "asc" } }), getSpotifyState()]);
+  return <MusicClient songs={songs} playlists={playlists} spotify={spotify} integrations={`/${ADMIN_PATH}/integrations`} />;
 }

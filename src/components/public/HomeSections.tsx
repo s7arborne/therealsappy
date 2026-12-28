@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
-import { Bell, Code2, Film, Gamepad2, ListMusic, PenLine, UtensilsCrossed } from "lucide-react";
+import { Bell, Code2, Film, Gamepad2, PenLine, UtensilsCrossed } from "lucide-react";
 import { getFavoriteFilms, getFoodSpots, getGames, getHomePhotos, getMusic, getProjects, getPublishedThoughts, getUpdates, getWatched } from "@/lib/content";
 import { formatMonth } from "@/lib/dates";
 import { byLastVisit } from "@/lib/food";
@@ -9,8 +9,8 @@ import type { HomeKey } from "@/lib/home";
 import { projectHref } from "@/lib/projects";
 import { starsText } from "@/lib/stars";
 import { thoughtTitle } from "@/lib/thoughts";
-import { CoverCard } from "./CoverCard";
 import { DashCard } from "./DashCard";
+import { PlayCard } from "./MusicPicks";
 import { PosterCard } from "./PosterCard";
 import { RatingStars } from "./RatingStars";
 import { SectionHeader } from "./SectionHeader";
@@ -134,11 +134,12 @@ export const HOME_RENDERERS: Record<HomeKey, () => Promise<ReactNode>> = {
   },
 
   async music() {
-    const { profile, profileUrl, playlists } = await getMusic();
-    return playlists.length > 0 && (
+    const { profile, profileUrl, songs, playlists } = await getMusic();
+    const picks = (playlists.length ? playlists : songs).slice(0, 4);
+    return picks.length > 0 && (
       <Section id="music" title="Music" href="/music">
         <div className="poster-grid top-four">
-          {playlists.slice(0, 4).map(p => <CoverCard key={p.id} href={p.url} image={p.coverUrl} icon={ListMusic} title={p.title} meta="Open on Spotify" />)}
+          {picks.map(p => <PlayCard key={p.id} pick={p} />)}
         </div>
         <div className="home-credit"><SpotifyLogo href={profile?.url || profileUrl || "https://open.spotify.com"} /></div>
       </Section>

@@ -13,7 +13,7 @@ export interface ServiceState { key: IntegrationKey; ready: boolean; lastSyncAt:
 const INFO: Record<IntegrationKey, { name: string; does: string; button: string; setup?: { vars: string; href: string } }> = {
   letterboxd: { name: "Letterboxd", does: "Saves new films and reviews from your public feed.", button: "Sync now" },
   spotify: {
-    name: "Spotify", does: "Your profile, top songs and chosen playlists.", button: "Sync now",
+    name: "Spotify", does: "Your profile, and the songs and playlists you pick.", button: "Sync now",
     setup: { vars: "SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET and TOKEN_ENCRYPTION_KEY", href: "https://developer.spotify.com/dashboard" },
   },
   steam: {

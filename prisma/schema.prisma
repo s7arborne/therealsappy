@@ -264,6 +264,18 @@ model Playlist {
   order     Int     @default(0)
 }
 
+model Song {
+  id        String  @id @default(cuid())
+  spotifyId String  @unique
+  title     String
+  artist    String
+  url       String
+  artUrl    String  @default("")
+  visible   Boolean @default(true)
+  order     Int     @default(0)
+}
+
+// No longer used: the Music page shows picked songs instead.
 model TopTrack {
   range     String // short_term | medium_term | long_term
   rank      Int

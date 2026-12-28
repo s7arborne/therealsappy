@@ -1,21 +1,17 @@
-import { ArrowUpRight, ListMusic, Music as MusicIcon } from "lucide-react";
-import { CoverCard } from "@/components/public/CoverCard";
+import { Music as MusicIcon } from "lucide-react";
 import { EmptyState } from "@/components/public/EmptyState";
-import { FilterTabs } from "@/components/public/FilterTabs";
+import { PlayCard, SongRow } from "@/components/public/MusicPicks";
 import { PageHeader } from "@/components/public/PageHeader";
 import { RemoteArt } from "@/components/public/RemoteArt";
 import { SectionHeader } from "@/components/public/SectionHeader";
 import { SpotifyLogo } from "@/components/public/SpotifyLogo";
 import { getMusic } from "@/lib/content";
-import { RANGES } from "@/lib/spotify";
 import { listMeta } from "@/lib/seo";
 
 export const metadata = listMeta("music");
 
-export default async function MusicPage({ searchParams }: { searchParams: Promise<{ range?: string | string[] }> }) {
-  const [query, { profile, profileUrl, playlists, tracks }] = await Promise.all([searchParams, getMusic()]);
-  const range = RANGES.find(r => r.slug && r.slug === query.range) ?? RANGES[0];
-  const songs = tracks.filter(t => t.range === range.key);
+export default async function MusicPage() {
+  const { profile, profileUrl, songs, playlists } = await getMusic();
 
   return (
     <div className="section-page">
@@ -33,44 +29,21 @@ export default async function MusicPage({ searchParams }: { searchParams: Promis
         </div>
       )}
 
-      {playlists.length === 0 && tracks.length === 0 && (
-        <EmptyState icon={MusicIcon} title="Nothing playing yet">Playlists and top songs will show up here.</EmptyState>
+      {playlists.length === 0 && songs.length === 0 && (
+        <EmptyState icon={MusicIcon} title="Nothing playing yet">Songs and playlists will show up here.</EmptyState>
+      )}
+
+      {songs.length > 0 && (
+        <section className="page-section">
+          <SectionHeader title="Songs" />
+          <div className="entry-card app-card"><ul className="app-list">{songs.map(s => <SongRow key={s.id} pick={s} />)}</ul></div>
+        </section>
       )}
 
       {playlists.length > 0 && (
         <section className="page-section">
-          <SectionHeader title="Top playlists" />
-          <div className="poster-grid top-four">
-            {playlists.map(p => <CoverCard key={p.id} href={p.url} image={p.coverUrl} icon={ListMusic} title={p.title} meta="Open on Spotify" />)}
-          </div>
-        </section>
-      )}
-
-      {tracks.length > 0 && (
-        <section className="page-section">
-          <SectionHeader title="Top songs" />
-          <FilterTabs label="Period" tabs={RANGES.map(r => ({ label: r.label, href: r.slug ? `/music?range=${r.slug}` : "/music", active: r === range }))} />
-          {songs.length === 0
-            ? <EmptyState icon={MusicIcon} title="Not enough listening in this period" />
-            : (
-              <div className="entry-card app-card">
-                <ol className="app-list">
-                  {songs.map(t => (
-                    <li key={t.rank}>
-                      <a href={t.url} target="_blank" rel="noopener noreferrer" className="app-row">
-                        <span className="song-rank">{t.rank}</span>
-                        <span className="song-art"><RemoteArt src={t.artUrl} size={46} /></span>
-                        <div>
-                          <h3 className="dash-title">{t.title}</h3>
-                          <p>{t.artist}</p>
-                        </div>
-                        <ArrowUpRight size={16} strokeWidth={1.7} aria-hidden />
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
+          <SectionHeader title="Playlists" />
+          <div className="poster-grid top-four">{playlists.map(p => <PlayCard key={p.id} pick={p} />)}</div>
         </section>
       )}
     </div>

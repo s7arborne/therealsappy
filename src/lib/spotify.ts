@@ -2,13 +2,6 @@ import { secretBoxReady } from "./secret-box";
 
 const DAY = 24 * 60 * 60 * 1000;
 
-/** Spotify's names for the periods, with what each really covers. */
-export const RANGES = [
-  { key: "short_term", slug: "", label: "Last 4 weeks" },
-  { key: "medium_term", slug: "6-months", label: "Last 6 months" },
-  { key: "long_term", slug: "year", label: "Last year" },
-] as const;
-
 export const spotifyReady = () => !!process.env.SPOTIFY_CLIENT_ID && !!process.env.SPOTIFY_CLIENT_SECRET && secretBoxReady();
 
 // ---------- Connecting ----------
@@ -85,7 +78,7 @@ export async function spotifyGet(accessToken: string, path: string): Promise<unk
 }
 
 export interface Profile { id: string; name: string; url: string; imageUrl: string; }
-export interface Track { rank: number; spotifyId: string; title: string; artist: string; url: string; artUrl: string; }
+export interface Track { spotifyId: string; title: string; artist: string; url: string; artUrl: string; }
 export interface PlaylistInfo { spotifyId: string; title: string; url: string; coverUrl: string; isPrivate: boolean; }
 
 interface Item { id?: string; name?: string; display_name?: string; public?: boolean | null; external_urls?: { spotify?: string }; images?: Image[] | null; album?: { images?: Image[] }; artists?: { name?: string }[]; }
@@ -111,12 +104,16 @@ export function parseProfile(json: unknown): Profile {
   return { id: p.id ?? "", name: p.display_name || p.id || "", url: link(p), imageUrl: picture(p.images, 150) };
 }
 
-export function parseTopTracks(json: unknown): Track[] {
-  return items(json).filter(t => t.id && t.name && link(t)).slice(0, 10).map((t, i) => ({
-    rank: i + 1, spotifyId: t.id!, title: t.name!, artist: (t.artists ?? []).flatMap(a => a.name ?? []).join(", "),
-    url: link(t), artUrl: picture(t.album?.images, 100),
-  }));
+export function parseTrack(json: unknown): Track | null {
+  const t = (json ?? {}) as Item;
+  if (!t.id || !t.name || !link(t)) return null;
+  return {
+    spotifyId: t.id, title: t.name, artist: (t.artists ?? []).flatMap(a => a.name ?? []).join(", "),
+    url: link(t), artUrl: picture(t.album?.images, 300),
+  };
 }
+
+export const parseTracks = (json: unknown) => items(json).flatMap(t => parseTrack(t) ?? []);
 
 export function parsePlaylist(json: unknown): PlaylistInfo | null {
   const p = (json ?? {}) as Item;
@@ -126,8 +123,15 @@ export function parsePlaylist(json: unknown): PlaylistInfo | null {
 
 export const parsePlaylists = (json: unknown) => items(json).flatMap(p => parsePlaylist(p) ?? []);
 
+function linkId(value: string, kind: "playlist" | "track"): string | null {
+  return value.trim().match(new RegExp(`^https://open\\.spotify\\.com/(?:intl-[a-z-]+/)?${kind}/([A-Za-z0-9]{10,40})/?(?:[?#].*)?$`))?.[1] ?? null;
+}
+
 /** The plain address of a playlist link, without tracking parts, or null for anything else. */
 export function playlistUrl(value: string): string | null {
-  const id = value.trim().match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?playlist\/([A-Za-z0-9]{10,40})\/?(?:[?#].*)?$/)?.[1];
-  return id ? `https://open.spotify.com/playlist/${id}` : null;
+  const id = linkId(value, "playlist");
+  return id && `https://open.spotify.com/playlist/${id}`;
 }
+
+/** The song a Spotify link points to, or null for anything else. */
+export const trackId = (value: string) => linkId(value, "track");

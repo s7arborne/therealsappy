@@ -3,8 +3,9 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { open, seal } from "../src/lib/secret-box";
 import {
-  authorizeUrl, connectionExpiry, ConnectionEnded, expiresSoon, parsePlaylists, parseProfile, parseTopTracks, playlistUrl, redirectUri, tokenError,
+  authorizeUrl, connectionExpiry, ConnectionEnded, expiresSoon, parsePlaylists, parseProfile, parseTracks, playlistUrl, redirectUri, tokenError, trackId,
 } from "../src/lib/spotify";
+import { neighbour, type Pick } from "../src/lib/music";
 
 // Shapes follow Spotify's documentation; there was no account to record live answers with.
 const saved = JSON.parse(readFileSync(new URL("./fixtures/spotify.json", import.meta.url), "utf8"));
@@ -49,13 +50,28 @@ test("builds the addresses Spotify accepts", () => {
 
 test("reads profile, songs and playlists, keeping only Spotify's own addresses", () => {
   assert.deepEqual(parseProfile(saved.profile), { id: "someone", name: "Someone", url: "https://open.spotify.com/user/someone", imageUrl: "https://i.scdn.co/image/big" });
-  assert.deepEqual(parseTopTracks(saved.topTracks).map(t => [t.rank, t.title, t.artist, t.artUrl]), [[1, "First", "A, B", "https://i.scdn.co/image/300"], [2, "Second", "", ""]]);
+  assert.deepEqual(parseTracks(saved.topTracks).map(t => [t.title, t.artist, t.artUrl]), [["First", "A, B", "https://i.scdn.co/image/300"], ["Second", "", ""]]);
   assert.deepEqual(parsePlaylists(saved.playlists).map(p => [p.title, p.coverUrl, p.isPrivate]), [["Mix", "https://mosaic.scdn.co/640/x", true], ["Empty", "", false]]);
-  assert.deepEqual(parseTopTracks({}), []);
+  assert.deepEqual(parseTracks({}), []);
 });
 
 test("cleans playlist links", () => {
   const id = "37i9dQZF1DXcBWIGoYBM5M";
   for (const ok of [`https://open.spotify.com/playlist/${id}?si=abc`, `https://open.spotify.com/intl-de/playlist/${id}`]) assert.equal(playlistUrl(ok), `https://open.spotify.com/playlist/${id}`);
   for (const bad of ["", `https://open.spotify.com/album/${id}`, `https://open.spotify.com.evil.test/playlist/${id}`, `http://open.spotify.com/playlist/${id}`]) assert.equal(playlistUrl(bad), null, bad);
+});
+
+test("tells song links from other links", () => {
+  const id = "4xevQScL0eG6pUL3qeMcKu";
+  assert.equal(trackId(` https://open.spotify.com/intl-de/track/${id}?si=abc `), id);
+  for (const no of ["skyfall", `https://open.spotify.com/playlist/${id}`, `https://evil.test/track/${id}`]) assert.equal(trackId(no), null, no);
+});
+
+test("skips between songs, but not past the ends or out of a playlist", () => {
+  const pick = (id: string, kind: Pick["kind"]): Pick => ({ id, kind, title: id, by: "", url: "", art: "" });
+  const [a, b, list] = [pick("a", "song"), pick("b", "song"), pick("l", "playlist")];
+  const all = [a, b, list];
+  assert.equal(neighbour(all, a, 1), b);
+  assert.equal(neighbour(all, b, -1), a);
+  for (const [from, step] of [[b, 1], [a, -1], [list, 1], [null, 1]] as const) assert.equal(neighbour(all, from, step), null);
 });

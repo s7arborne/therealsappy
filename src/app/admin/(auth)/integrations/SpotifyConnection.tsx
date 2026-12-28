@@ -24,7 +24,7 @@ export function SpotifyConnection({ spotify }: { spotify: SpotifyState }) {
   };
 
   const disconnect = async () => {
-    if (!window.confirm("Disconnect Spotify? This removes your profile, top songs and the playlists picked from Spotify from the site. Playlists added by hand stay.")) return;
+    if (!window.confirm("Disconnect Spotify? This removes your profile, and the songs and playlists picked from Spotify, from the site. Playlists added by hand stay.")) return;
     setBusy(true);
     try { await disconnectSpotify(); toast.success("Disconnected"); router.refresh(); }
     catch { toast.error("Couldn't disconnect."); }

@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { db } from "@/lib/db";
+import type { Pick } from "@/lib/music";
 import { arrangeSections } from "@/lib/home";
 import type { Watched } from "@prisma/client";
 import { letterboxdUsername } from "@/lib/letterboxd";
@@ -121,16 +122,20 @@ export async function getCaseStudyImages(urls: string[]) {
 }
 
 /** Everything the music page shows. It comes from the last sync, never from Spotify directly. */
-export async function getMusic() {
-  const [row, social, playlists, tracks] = await Promise.all([
+export const getMusic = cache(async () => {
+  const [row, social, playlists, songs] = await Promise.all([
     db.integration.findUnique({ where: { key: "spotify" }, select: { data: true } }),
     db.social.findFirst({ where: { platform: "spotify", visible: true } }),
     db.playlist.findMany({ where: { visible: true }, orderBy: { order: "asc" } }),
-    db.topTrack.findMany({ orderBy: { rank: "asc" } }),
+    db.song.findMany({ where: { visible: true }, orderBy: { order: "asc" } }),
   ]);
   const profile = (row?.data as { profile?: Profile } | undefined)?.profile ?? null;
-  return { profile, profileUrl: social?.url ?? "", playlists, tracks };
-}
+  return {
+    profile, profileUrl: social?.url ?? "",
+    songs: songs.map((s): Pick => ({ id: s.id, kind: "song", title: s.title, by: s.artist, url: s.url, art: s.artUrl })),
+    playlists: playlists.map((p): Pick => ({ id: p.id, kind: "playlist", title: p.title, by: "Playlist", url: p.url, art: p.coverUrl })),
+  };
+});
 
 export async function getPublishedThoughts() {
   return db.thought.findMany({ where: { published: true }, orderBy: { publishedAt: "desc" } });
