@@ -1,14 +1,14 @@
 import Image from "next/image";
 import { AppWindow, ArrowUpRight } from "lucide-react";
 import type { AppItem } from "@prisma/client";
-import type { Metadata } from "next";
 import { EmptyState } from "@/components/public/EmptyState";
 import { FilterTabs } from "@/components/public/FilterTabs";
 import { PageHeader } from "@/components/public/PageHeader";
 import { byCategory, DEVICES } from "@/lib/apps";
 import { getApps } from "@/lib/content";
+import { listMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Apps", description: "Apps I use and would install first." };
+export const metadata = listMeta("apps");
 
 function AppRow({ app }: { app: AppItem }) {
   const inner = (

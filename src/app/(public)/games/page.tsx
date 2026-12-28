@@ -1,5 +1,4 @@
 import { Gamepad2 } from "lucide-react";
-import type { Metadata } from "next";
 import { EmptyState } from "@/components/public/EmptyState";
 import { FilterTabs } from "@/components/public/FilterTabs";
 import { GameCard, GameCover } from "@/components/public/GameCard";
@@ -12,8 +11,9 @@ import { SectionHeader } from "@/components/public/SectionHeader";
 import { getGameLogs, getGames, getSocials } from "@/lib/content";
 import { formatDay } from "@/lib/dates";
 import { GAME_STATUSES, platformList } from "@/lib/games";
+import { listMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Games", description: "What I'm playing, and everything I've played." };
+export const metadata = listMeta("games");
 
 type Query = { status?: string | string[]; platform?: string | string[] };
 const one = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v) ?? "";

@@ -24,7 +24,7 @@ export function MobileNav({ logoText, socials }: { logoText: string; socials: So
 
   return (
     <>
-      <div style={{
+      <header style={{
         display: "none",
         position: "sticky", top: 0, zIndex: 30,
         background: "var(--sidebar)", backdropFilter: "blur(26px)",
@@ -33,10 +33,10 @@ export function MobileNav({ logoText, socials }: { logoText: string; socials: So
       }} className="mobile-topbar">
         <Link href="/" style={{ fontFamily: "var(--font-caveat, var(--script))", fontSize: 24 }}>{logoText}</Link>
         <button onClick={() => setOpen(o => !o)} aria-label="Toggle menu" aria-expanded={open}
-          style={{ background: "none", border: "none", color: "var(--fg)", cursor: "pointer" }}>
+          style={{ background: "none", border: "none", color: "var(--fg)", cursor: "pointer", padding: 11, margin: -11 }}>
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
-      </div>
+      </header>
       {open && (
         <div style={{ display: "none", flexDirection: "column", padding: "8px 12px 16px",
           background: "var(--panel)", borderBottom: "1px solid var(--line)", position: "sticky", top: 53, zIndex: 29,

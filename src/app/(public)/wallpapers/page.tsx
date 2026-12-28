@@ -1,13 +1,13 @@
 import { Monitor } from "lucide-react";
-import type { Metadata } from "next";
 import { EmptyState } from "@/components/public/EmptyState";
 import { FilterTabs } from "@/components/public/FilterTabs";
 import { PageHeader } from "@/components/public/PageHeader";
 import { WallpaperGrid } from "@/components/public/WallpaperGrid";
 import { getWallpapers } from "@/lib/content";
 import { workshopUrl } from "@/lib/workshop";
+import { listMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Wallpapers", description: "Backgrounds for desktop and phone." };
+export const metadata = listMeta("wallpapers");
 
 export default async function WallpapersPage({ searchParams }: { searchParams: Promise<{ device?: string | string[] }> }) {
   const device = (await searchParams).device === "phone" ? "phone" : "desktop";

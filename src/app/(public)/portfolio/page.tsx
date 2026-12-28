@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Briefcase, Download } from "lucide-react";
-import type { Metadata } from "next";
 import { EmptyState } from "@/components/public/EmptyState";
 import { PageHeader } from "@/components/public/PageHeader";
 import { SectionHeader } from "@/components/public/SectionHeader";
@@ -10,9 +9,10 @@ import { formatMonth } from "@/lib/dates";
 import { groupBy } from "@/lib/group";
 import { renderMarkdown } from "@/lib/markdown";
 import { excerpt } from "@/lib/thoughts";
+import { listMeta } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: "Portfolio", description: "Selected work and experience." };
+export const metadata = listMeta("portfolio");
 
 export default async function PortfolioPage() {
   const { profile, caseStudies, experience, skills } = await getPortfolio();

@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { PenLine, Rss } from "lucide-react";
 import type { Thought } from "@prisma/client";
-import type { Metadata } from "next";
 import { EmptyState } from "@/components/public/EmptyState";
 import { FilterTabs } from "@/components/public/FilterTabs";
 import { PageHeader } from "@/components/public/PageHeader";
@@ -10,17 +9,14 @@ import { SectionEntry } from "@/components/public/SectionEntry";
 import { getPublishedThoughts } from "@/lib/content";
 import { formatDay, formatMonth } from "@/lib/dates";
 import { renderMarkdown } from "@/lib/markdown";
+import { listMeta } from "@/lib/seo";
 import { excerpt, readingMinutes, THOUGHT_TYPES } from "@/lib/thoughts";
 
-export const metadata: Metadata = {
-  title: "Thoughts",
-  description: "Notes on what I'm learning, building, and obsessing over.",
-  alternates: { types: { "application/rss+xml": "/rss.xml" } },
-};
+export const metadata = listMeta("thoughts");
 
 function BlogEntry({ post }: { post: Thought }) {
   return (
-    <SectionEntry
+    <SectionEntry heading="h2"
       meta={post.publishedAt ? formatMonth(post.publishedAt) : undefined}
       title={post.title}
       description={excerpt(post.bodyMd)}

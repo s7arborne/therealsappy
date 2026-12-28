@@ -1,13 +1,13 @@
 import { UtensilsCrossed } from "lucide-react";
-import type { Metadata } from "next";
 import { EmptyState } from "@/components/public/EmptyState";
 import { FilterTabs } from "@/components/public/FilterTabs";
 import { FoodCard } from "@/components/public/FoodCard";
 import { PageHeader } from "@/components/public/PageHeader";
 import { getFoodSpots } from "@/lib/content";
 import { byLastVisit } from "@/lib/food";
+import { listMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Food", description: "Places I've eaten at, and places I want to." };
+export const metadata = listMeta("food");
 
 type Query = Record<"list" | "city" | "cuisine", string | string[] | undefined>;
 const one = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v) ?? "";

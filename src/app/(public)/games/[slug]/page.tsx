@@ -8,6 +8,7 @@ import { SectionHeader } from "@/components/public/SectionHeader";
 import { getGame, getGames } from "@/lib/content";
 import { formatDay } from "@/lib/dates";
 import { htmlToText, renderMarkdown } from "@/lib/markdown";
+import { pageMeta } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -21,11 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const game = await getGame((await params).slug);
   if (!game) return {};
   const description = game.reviewMd ? htmlToText(renderMarkdown(game.reviewMd)).slice(0, 160) : [game.status, game.platform, game.genre].filter(Boolean).join(" · ");
-  return {
-    title: game.title,
-    description,
-    ...(game.coverUrl && { openGraph: { title: game.title, description, images: [game.coverUrl] } }),
-  };
+  return pageMeta({ title: game.title, description, path: `/games/${game.slug}`, image: game.coverUrl });
 }
 
 export default async function GamePage({ params }: Props) {

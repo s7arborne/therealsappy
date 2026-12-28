@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { ProjectLinks } from "@/components/public/ProjectCard";
 import { getProject, getProjects } from "@/lib/content";
 import { renderMarkdown } from "@/lib/markdown";
+import { pageMeta } from "@/lib/seo";
 import { excerpt } from "@/lib/thoughts";
 
 export const revalidate = 60;
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!project) return {};
   const { title } = project;
   const description = project.description || excerpt(project.bodyMd, 160);
-  return { title, description, openGraph: { title, description, url: `/projects/${slug}`, ...(project.imageUrl && { images: [project.imageUrl] }) } };
+  return pageMeta({ title, description, path: `/projects/${slug}`, image: project.imageUrl });
 }
 
 export default async function ProjectPage({ params }: Props) {
@@ -44,7 +45,7 @@ export default async function ProjectPage({ params }: Props) {
           {project.caseStudies.map(c => <Link key={c.id} href={`/portfolio/${c.slug}`} className="wallpaper-download">Case study: {c.title}</Link>)}
         </span>
       </div>
-      {project.imageUrl && <Image src={project.imageUrl} alt="" width={1200} height={630} sizes="(max-width:760px) 100vw, 720px" priority className="article-cover" />}
+      {project.imageUrl && <Image src={project.imageUrl} alt="" width={1200} height={630} sizes="(max-width:760px) 100vw, 720px" preload className="article-cover" />}
       {project.bodyMd && <div className="prose-content" dangerouslySetInnerHTML={{ __html: renderMarkdown(project.bodyMd) }} />}
     </article>
   );

@@ -16,7 +16,7 @@ interface AdminTableProps<T extends { id: string; visible?: boolean }> {
   columns: Column<T>[];
   onEdit?: (row: T) => void;
   /** May return a message to show instead of "Deleted". */
-  onDelete: (id: string) => Promise<void | string>;
+  onDelete?: (id: string) => Promise<void | string>;
   onToggleVisible?: (id: string, visible: boolean) => Promise<void>;
   /** Enables drag-to-reorder. Receives the full ordered list of ids. */
   onReorder?: (ids: string[]) => Promise<void>;
@@ -80,7 +80,7 @@ export function AdminTable<T extends { id: string; visible?: boolean }>({
         <div style={{ marginBottom: 14 }}>
           <span className="admin-search-wrap">
             <Search size={15} />
-            <input className="admin-search" placeholder="Search…" value={query}
+            <input className="admin-search" placeholder="Search…" aria-label="Search" value={query}
               onChange={e => setQuery(e.target.value)} />
           </span>
         </div>
@@ -90,15 +90,15 @@ export function AdminTable<T extends { id: string; visible?: boolean }>({
         <table className="admin-table">
           <thead>
             <tr>
-              {dragEnabled && <th style={{ width: 28 }}></th>}
+              {dragEnabled && <th style={{ width: 28 }}><span className="sr-only">Drag</span></th>}
               {onSelect && (
                 <th style={{ width: 28 }}>
                   <input type="checkbox" className="admin-check" aria-label="Select all" checked={allSelected}
                     onChange={() => onSelect(allSelected ? [] : filtered.map(r => r.id))} />
                 </th>
               )}
-              {columns.map(c => <th key={c.key} className={c.wide ? "admin-wide" : undefined}>{c.header}</th>)}
-              <th style={{ textAlign: "right" }}></th>
+              {columns.map(c => <th key={c.key} className={c.wide ? "admin-wide" : undefined}>{c.header || <span className="sr-only">{c.key}</span>}</th>)}
+              <th style={{ textAlign: "right" }}><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody>
@@ -113,7 +113,7 @@ export function AdminTable<T extends { id: string; visible?: boolean }>({
                     <span className="admin-drag-handle" draggable
                       onDragStart={() => setDragId(row.id)}
                       onDragEnd={() => { setDragId(null); setOverId(null); }}
-                      aria-label="Drag to reorder">
+                      aria-hidden title="Drag to reorder">
                       <GripVertical size={16} />
                     </span>
                   </td>
@@ -138,7 +138,7 @@ export function AdminTable<T extends { id: string; visible?: boolean }>({
                           disabled={deleting === row.id}
                           onClick={async () => {
                             setDeleting(row.id);
-                            try { toast.success(await onDelete(row.id) || "Deleted"); }
+                            try { toast.success(await onDelete!(row.id) || "Deleted"); }
                             catch { toast.error("Failed to delete"); }
                             finally { setDeleting(null); setConfirmId(null); }
                           }}>
@@ -159,8 +159,8 @@ export function AdminTable<T extends { id: string; visible?: boolean }>({
                         {onToggleVisible && (
                           <button className="admin-icon-btn" aria-label={row.visible ? "Hide" : "Show"}
                             onClick={async () => {
-                              await onToggleVisible(row.id, !row.visible);
-                              toast.success(row.visible ? "Hidden" : "Visible");
+                              try { await onToggleVisible(row.id, !row.visible); toast.success(row.visible ? "Hidden" : "Visible"); }
+                              catch { toast.error("Failed to save"); }
                             }}>
                             {row.visible ? <Eye size={16} /> : <EyeOff size={16} />}
                           </button>
@@ -170,9 +170,11 @@ export function AdminTable<T extends { id: string; visible?: boolean }>({
                             <Pencil size={16} />
                           </button>
                         )}
-                        <button className="admin-icon-btn danger" aria-label="Delete" onClick={() => setConfirmId(row.id)}>
-                          <Trash2 size={16} />
-                        </button>
+                        {onDelete && (
+                          <button className="admin-icon-btn danger" aria-label="Delete" onClick={() => setConfirmId(row.id)}>
+                            <Trash2 size={16} />
+                          </button>
+                        )}
                       </>
                     )}
                   </div>

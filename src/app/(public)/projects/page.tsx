@@ -1,12 +1,12 @@
 import { Code2 } from "lucide-react";
-import type { Metadata } from "next";
 import { EmptyState } from "@/components/public/EmptyState";
 import { ProjectCard } from "@/components/public/ProjectCard";
 import { SectionShell } from "@/components/public/SectionShell";
 import { getProjects } from "@/lib/content";
+import { listMeta } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: "Projects", description: "Things I've designed and built." };
+export const metadata = listMeta("projects");
 
 export default async function ProjectsPage() {
   const projects = await getProjects();

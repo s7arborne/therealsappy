@@ -1,5 +1,4 @@
 import { ArrowUpRight, ListMusic, Music as MusicIcon } from "lucide-react";
-import type { Metadata } from "next";
 import { CoverCard } from "@/components/public/CoverCard";
 import { EmptyState } from "@/components/public/EmptyState";
 import { FilterTabs } from "@/components/public/FilterTabs";
@@ -9,8 +8,9 @@ import { SectionHeader } from "@/components/public/SectionHeader";
 import { SpotifyLogo } from "@/components/public/SpotifyLogo";
 import { getMusic } from "@/lib/content";
 import { RANGES } from "@/lib/spotify";
+import { listMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Music", description: "Playlists and songs I have on repeat." };
+export const metadata = listMeta("music");
 
 export default async function MusicPage({ searchParams }: { searchParams: Promise<{ range?: string | string[] }> }) {
   const [query, { profile, profileUrl, playlists, tracks }] = await Promise.all([searchParams, getMusic()]);

@@ -1,6 +1,7 @@
 import { requireAdmin, ADMIN_PATH } from "@/lib/auth";
 import { logoutAction } from "@/lib/actions/auth";
 import { AdminFrame } from "@/components/admin/AdminFrame";
+import { Toaster } from "@/components/ui/sonner";
 import { LogOut, Home } from "lucide-react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -26,6 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </>
     }>
       {children}
+      <Toaster />
     </AdminFrame>
   );
 }

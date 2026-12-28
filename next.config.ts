@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
     return [{ source: "/top-4", destination: "/watched", permanent: false }];
   },
   images: {
+    // Uploads and posters get a new address when they change, so resized copies can be kept for a month.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
     remotePatterns: IMAGE_HOSTS.map(hostname => ({ protocol: "https" as const, hostname, pathname: "/**" })),
   },
 };

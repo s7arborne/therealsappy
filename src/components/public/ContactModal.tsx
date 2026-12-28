@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
 import { SquarePen, Copy, Check, X } from "lucide-react";
 import type { Social } from "@prisma/client";
 import { shortcutBlocked } from "@/lib/shortcuts";
@@ -21,8 +21,6 @@ export function ContactModal({ socials }: { socials: Social[] }) {
       if (e.key === "/" && !shortcutBlocked(e)) {
         e.preventDefault();
         setOpen(true);
-      } else if (e.key === "Escape") {
-        setOpen(false);
       }
     };
     window.addEventListener("open-contact", onOpen);
@@ -32,6 +30,17 @@ export function ContactModal({ socials }: { socials: Social[] }) {
       window.removeEventListener("keydown", onKey);
     };
   }, []);
+
+  // A native modal keeps the keyboard inside, closes on Escape and returns focus to the opener.
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const el = dialog.current;
+    if (!open || !el) return;
+    const opener = document.activeElement as HTMLElement | null;
+    el.showModal();
+    // The dialog has already left the page by now, so focus has to be handed back here.
+    return () => { el.close(); opener?.focus(); };
+  }, [open]);
 
   const copyEmail = async () => {
     if (!email) return;
@@ -55,15 +64,18 @@ export function ContactModal({ socials }: { socials: Social[] }) {
   const rowSub: React.CSSProperties = { color: "var(--muted)", fontSize: 13.5, marginTop: 4 };
 
   return (
-    <div
+    <dialog
+      ref={dialog}
+      className="contact-dialog"
+      onCancel={e => { e.preventDefault(); close(); }}
       onClick={close}
       style={{
-        position: "fixed", inset: 0, zIndex: 60,
+        position: "fixed", inset: 0,
         background: "rgba(0,0,0,.55)", WebkitBackdropFilter: "blur(6px)", backdropFilter: "blur(6px)",
         display: "grid", placeItems: "center", padding: 24,
         animation: "pageEnter .2s var(--ease) both",
       }}
-      role="dialog" aria-modal="true" aria-label="Contact"
+      aria-label="Contact"
     >
       <div
         onClick={e => e.stopPropagation()}
@@ -118,6 +130,6 @@ export function ContactModal({ socials }: { socials: Social[] }) {
           </div>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }

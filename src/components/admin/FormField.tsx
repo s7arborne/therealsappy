@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { createContext, useContext, useId, useState } from "react";
 import { starsText } from "@/lib/stars";
 import type { ComponentProps, InputHTMLAttributes, SelectHTMLAttributes } from "react";
 
@@ -11,27 +11,34 @@ const fieldStyle = {
 
 interface FieldWrapProps { label: string; error?: string; children: React.ReactNode; }
 
+// Links a label to the field inside it.
+const FieldId = createContext<string | undefined>(undefined);
+
 export function FieldWrap({ label, error, children }: FieldWrapProps) {
+  const id = useId();
   return (
     <div style={{ marginBottom: 16 }}>
-      <label style={{ fontSize: 13, color: "var(--muted)", display: "block", marginBottom: 6 }}>{label}</label>
-      {children}
+      <label htmlFor={id} style={{ fontSize: 13, color: "var(--muted)", display: "block", marginBottom: 6 }}>{label}</label>
+      <FieldId value={id}>{children}</FieldId>
       {error && <p style={{ fontSize: 12, color: "var(--accent)", marginTop: 4 }}>{error}</p>}
     </div>
   );
 }
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={`admin-field ${className ?? ""}`} style={{ ...fieldStyle, ...props.style }} />;
+  const id = useContext(FieldId);
+  return <input id={id} {...props} className={`admin-field ${className ?? ""}`} style={{ ...fieldStyle, ...props.style }} />;
 }
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
-  return <textarea {...props} className={`admin-field ${className ?? ""}`} style={{ ...fieldStyle, minHeight: 120, resize: "vertical", ...props.style }} />;
+  const id = useContext(FieldId);
+  return <textarea id={id} {...props} className={`admin-field ${className ?? ""}`} style={{ ...fieldStyle, minHeight: 120, resize: "vertical", ...props.style }} />;
 }
 
 export function Select({ children, className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+  const id = useContext(FieldId);
   return (
-    <select {...props} className={`admin-field ${className ?? ""}`} style={{ ...fieldStyle, cursor: "pointer", ...props.style }}>
+    <select id={id} {...props} className={`admin-field ${className ?? ""}`} style={{ ...fieldStyle, cursor: "pointer", ...props.style }}>
       {children}
     </select>
   );

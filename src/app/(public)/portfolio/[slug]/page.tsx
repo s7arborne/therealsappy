@@ -7,6 +7,7 @@ import { PhotoGallery } from "@/components/public/PhotoGallery";
 import { getCaseStudy, getCaseStudyImages, getPortfolio } from "@/lib/content";
 import { renderMarkdown } from "@/lib/markdown";
 import { projectHref } from "@/lib/projects";
+import { pageMeta } from "@/lib/seo";
 import { excerpt } from "@/lib/thoughts";
 
 export const revalidate = 60;
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!study) return {};
   const { title } = study;
   const description = excerpt(study.outcomeMd || study.problemMd || study.workMd, 160) || study.role;
-  return { title, description, openGraph: { title, description, url: `/portfolio/${slug}`, ...(study.coverUrl && { images: [study.coverUrl] }) } };
+  return pageMeta({ title, description, path: `/portfolio/${slug}`, image: study.coverUrl });
 }
 
 export default async function CaseStudyPage({ params }: Props) {
@@ -44,7 +45,7 @@ export default async function CaseStudyPage({ params }: Props) {
           Project: {href.startsWith("/") ? <Link href={href}>{project.title}</Link> : <a href={href} target="_blank" rel="noopener noreferrer">{project.title}</a>}
         </p>
       )}
-      {study.coverUrl && <Image src={study.coverUrl} alt="" width={1200} height={630} sizes="(max-width:760px) 100vw, 720px" priority className="article-cover" />}
+      {study.coverUrl && <Image src={study.coverUrl} alt="" width={1200} height={630} sizes="(max-width:760px) 100vw, 720px" preload className="article-cover" />}
       {parts.map(([title, md]) => (
         <section key={title} className="case-part">
           <h2>{title}</h2>

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Hanken_Grotesk, Caveat } from "next/font/google";
 import { ThemeProvider } from "next-themes";
-import { Toaster } from "@/components/ui/sonner";
-import { DEFAULT_OG_IMAGE } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 // To swap to a licensed font: replace this with next/font/local and point to the font file
@@ -21,20 +20,9 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl()),
   title: { default: "Sappy", template: "%s · s7arborne" },
   description: "Kept you waiting huh?",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "/",
-    siteName: "therealsappy",
-    images: [
-      {
-        url: DEFAULT_OG_IMAGE,
-      },
-    ],
-  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -52,7 +40,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           disableTransitionOnChange={false}
         >
           {children}
-          <Toaster />
         </ThemeProvider>
       </body>
     </html>

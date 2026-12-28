@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/public/PageHeader";
 import { PhotoGallery } from "@/components/public/PhotoGallery";
 import { getAlbums, getPhoto, getPhotos } from "@/lib/content";
 import { formatDay } from "@/lib/dates";
+import { listMeta, pageMeta } from "@/lib/seo";
 
 interface Props { searchParams: Promise<{ album?: string | string[]; photo?: string | string[] }>; }
 
@@ -14,14 +15,11 @@ const one = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v);
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const id = one((await searchParams).photo);
   const photo = id ? await getPhoto(id) : null;
-  if (!photo) return { title: "Photos", description: "Pictures I've taken." };
+  if (!photo) return listMeta("photos");
   const title = photo.caption || photo.alt || "Photo";
   const { displayUrl: url, width, height } = photo.media;
-  return {
-    title,
-    openGraph: { title, images: [{ url, width, height, alt: photo.alt || title }] },
-    twitter: { card: "summary_large_image", title, images: [url] },
-  };
+  const about = [photo.location, photo.takenAt && formatDay(photo.takenAt)].filter(Boolean).join(" · ");
+  return pageMeta({ title, description: about || undefined, path: `/photos?photo=${photo.id}`, image: { url, width, height, alt: photo.alt || title } });
 }
 
 export default async function PhotosPage({ searchParams }: Props) {

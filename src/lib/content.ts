@@ -1,14 +1,17 @@
+import { cache } from "react";
 import { db } from "@/lib/db";
+import { arrangeSections } from "@/lib/home";
 import type { Watched } from "@prisma/client";
 import { letterboxdUsername } from "@/lib/letterboxd";
 import type { Profile } from "@/lib/spotify";
 
-export async function getSiteSettings() {
-  return db.siteSettings.findFirst({ where: { id: "default" } });
-}
+// The layout and the pages both ask for these, so they are read once per request.
+export const getSiteSettings = cache(() => db.siteSettings.findFirst({ where: { id: "default" } }));
 
-export async function getSocials() {
-  return db.social.findMany({ where: { visible: true }, orderBy: { order: "asc" } });
+export const getSocials = cache(() => db.social.findMany({ where: { visible: true }, orderBy: { order: "asc" } }));
+
+export async function getHomeSections() {
+  return arrangeSections(await db.homeSection.findMany());
 }
 
 export async function getUpdates() {
@@ -54,11 +57,12 @@ export async function getFavoriteFilms() {
 }
 
 /** Watched films, newest first. With Letterboxd turned off, only the ones added by hand. */
-export async function getWatched(): Promise<Watched[]> {
+export async function getWatched(take?: number): Promise<Watched[]> {
   const settings = await getSiteSettings();
   const films = await db.watched.findMany({
     where: { visible: true, ...(settings?.letterboxdEnabled ? {} : { feedGuid: null }) },
     orderBy: [{ watchedAt: "desc" }, { feedGuid: "desc" }],
+    take,
   });
   return withCustomPosters(films);
 }
@@ -69,6 +73,10 @@ export async function getAlbums() {
 
 export async function getPhotos() {
   return db.photo.findMany({ where: { visible: true }, orderBy: [{ order: "asc" }, { createdAt: "desc" }], include: { media: true } });
+}
+
+export async function getHomePhotos() {
+  return db.photo.findMany({ where: { visible: true }, orderBy: [{ featured: "desc" }, { order: "asc" }, { createdAt: "desc" }], take: 4, include: { media: true } });
 }
 
 export async function getPhoto(id: string) {

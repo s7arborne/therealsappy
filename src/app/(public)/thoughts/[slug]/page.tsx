@@ -1,6 +1,7 @@
 import { getThought, getPublishedThoughts } from "@/lib/content";
 import { formatDay } from "@/lib/dates";
 import { renderMarkdown } from "@/lib/markdown";
+import { pageMeta } from "@/lib/seo";
 import { excerpt, readingMinutes, thoughtTitle } from "@/lib/thoughts";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -18,16 +19,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const thought = await getThought(slug);
   if (!thought) return {};
-  const title = thoughtTitle(thought);
-  const description = excerpt(thought.bodyMd, 160);
-  return {
-    title, description,
-    openGraph: {
-      type: "article", title, description, url: `/thoughts/${slug}`,
-      ...(thought.publishedAt && { publishedTime: thought.publishedAt.toISOString() }),
-      ...(thought.imageUrl && { images: [thought.imageUrl] }),
-    },
-  };
+  return pageMeta({
+    title: thoughtTitle(thought), description: excerpt(thought.bodyMd, 160), path: `/thoughts/${slug}`, image: thought.imageUrl, publishedAt: thought.publishedAt,
+  });
 }
 
 export default async function ThoughtPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -47,7 +41,7 @@ export default async function ThoughtPage({ params }: { params: Promise<{ slug: 
       </div>
       <h1 className={journal ? "small" : undefined}>{thoughtTitle(thought)}</h1>
       {thought.imageUrl && (
-        <Image src={thought.imageUrl} alt="" width={1200} height={630} sizes="(max-width:760px) 100vw, 720px" priority className="article-cover" />
+        <Image src={thought.imageUrl} alt="" width={1200} height={630} sizes="(max-width:760px) 100vw, 720px" preload className="article-cover" />
       )}
       <div className="prose-content" dangerouslySetInnerHTML={{ __html: renderMarkdown(thought.bodyMd) }} />
     </article>

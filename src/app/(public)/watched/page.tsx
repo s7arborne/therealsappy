@@ -1,7 +1,6 @@
 import { Film, Repeat } from "lucide-react";
 import { format } from "date-fns";
 import Image from "next/image";
-import type { Metadata } from "next";
 import { EmptyState } from "@/components/public/EmptyState";
 import { PageHeader } from "@/components/public/PageHeader";
 import { PosterCard } from "@/components/public/PosterCard";
@@ -13,9 +12,10 @@ import { TmdbCredit } from "@/components/public/TmdbCredit";
 import { TopFour } from "@/components/public/TopFour";
 import { getFavoriteFilms, getWatched } from "@/lib/content";
 import { formatDay } from "@/lib/dates";
+import { listMeta } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: "Watched" };
+export const metadata = listMeta("watched");
 
 export default async function WatchedPage() {
   const [films, favorites] = await Promise.all([getWatched(), getFavoriteFilms()]);

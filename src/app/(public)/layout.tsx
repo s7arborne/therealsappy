@@ -18,11 +18,12 @@ export default async function PublicLayout({ children }: { children: React.React
 
   return (
     <>
+      <a href="#content" className="skip-link">Skip to content</a>
       <Aurora />
       <Sidebar logoText={logoText} socials={socials} />
       <MobileNav logoText={logoText} socials={socials} />
       <main className="site-main">
-        <div className="site-panel">
+        <div className="site-panel" id="content" tabIndex={-1}>
           {children}
         </div>
       </main>
