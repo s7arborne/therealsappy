@@ -13,6 +13,7 @@ const NAV = [
   { href: "/games", label: "Games", num: "4" },
   { href: "/thoughts", label: "Thoughts", num: "5" },
   { href: "/watched", label: "Watched", num: "6" },
+  { href: "/top-4", label: "Top 4", num: "7" },
 ];
 
 export function MobileNav({ logoText, socials }: { logoText: string; socials: Social[] }) {

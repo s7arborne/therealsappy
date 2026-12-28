@@ -40,7 +40,7 @@ async function main() {
       { platform: "instagram", label: "Instagram", url: "https://instagram.com/therealsappy", handle: "therealsappy", order: 2 },
       { platform: "linkedin", label: "LinkedIn", url: "https://linkedin.com/in/saptarshi", handle: "saptarshi", order: 3 },
       { platform: "github", label: "GitHub", url: "https://github.com/therealsappy", handle: "therealsappy", order: 4 },
-      { platform: "letterboxd", label: "Letterboxd", url: "https://letterboxd.com/therealsappy", handle: "therealsappy", order: 5 },
+      { platform: "letterboxd", label: "Letterboxd", url: "https://letterboxd.com/s7arborne", handle: "s7arborne", order: 5 },
     ],
   });
 

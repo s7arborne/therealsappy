@@ -4,7 +4,7 @@ export function TipsGrid({ name }: { name: string }) {
   void name;
   const linkStyle = { color: "var(--fg)", borderBottom: "1px solid var(--accent)", paddingBottom: 1 };
   const tips = [
-    <>Use keyboard shortcuts <strong>1 → 6</strong> to move between sections.</>,
+    <>Use keyboard shortcuts <strong>1 → 7</strong> to move between sections.</>,
     <>New here? Find projects, games, and thoughts below.</>,
     <>Looking for my work? Latest builds in <Link href="/projects" style={linkStyle}>Projects →</Link></>,
     <>Curious how I spend free time? <Link href="/games" style={linkStyle}>Playing</Link> and <Link href="/watched" style={linkStyle}>watching →</Link></>,

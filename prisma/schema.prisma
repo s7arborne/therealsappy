@@ -79,6 +79,21 @@ model Watched {
   visible   Boolean  @default(true)
 }
 
+// Custom poster per Letterboxd film; films not listed use the feed's default.
+model LetterboxdPoster {
+  slug      String @id
+  posterUrl String
+}
+
+// The four favorite films shown on the Letterboxd profile.
+model FavoriteFilm {
+  slug      String @id
+  filmTitle String
+  year      String @default("")
+  posterUrl String
+  order     Int    @default(0)
+}
+
 model Thought {
   id          String    @id @default(cuid())
   slug        String    @unique

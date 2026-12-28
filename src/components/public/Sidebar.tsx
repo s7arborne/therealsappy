@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Bell, Code2, Gamepad2, PenLine, Play, MessageCircle } from "lucide-react";
+import { Home, Bell, Code2, Gamepad2, PenLine, Play, Star, MessageCircle } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import type { Social } from "@prisma/client";
 
@@ -12,6 +12,7 @@ const NAV = [
   { href: "/games", label: "Games", num: "4", Icon: Gamepad2 },
   { href: "/thoughts", label: "Thoughts", num: "5", Icon: PenLine },
   { href: "/watched", label: "Watched", num: "6", Icon: Play },
+  { href: "/top-4", label: "Top 4", num: "7", Icon: Star },
 ];
 
 // SVG icons for platforms that lucide-react v1 removed

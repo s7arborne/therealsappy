@@ -1,10 +1,11 @@
-import { getSiteSettings, getUpdates, getProjects, getGames, getWatched, getPublishedThoughts } from "@/lib/content";
+import { getSiteSettings, getUpdates, getProjects, getGames, getWatched, getFavoriteFilms, getPublishedThoughts } from "@/lib/content";
 import { renderMarkdown } from "@/lib/markdown";
 import { format } from "date-fns";
 import { Greeting } from "@/components/public/Greeting";
 import { TipsGrid } from "@/components/public/TipsGrid";
 import { SectionHeader } from "@/components/public/SectionHeader";
 import { DashCard } from "@/components/public/DashCard";
+import { PosterCard } from "@/components/public/PosterCard";
 import type { Metadata } from "next";
 
 export const revalidate = 60;
@@ -18,12 +19,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [settings, updates, projects, games, watched, thoughts] = await Promise.all([
+  const [settings, updates, projects, games, watched, favorites, thoughts] = await Promise.all([
     getSiteSettings(),
     getUpdates(),
     getProjects(),
     getGames(),
     getWatched(),
+    getFavoriteFilms(),
     getPublishedThoughts(),
   ]);
 
@@ -95,18 +97,42 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Top 4 */}
+      {favorites.length > 0 && (
+        <section style={{ marginTop: 72 }}>
+          <SectionHeader title="Top 4 Films" linkLabel="View All →" linkHref="/top-4" />
+          <div className="poster-grid top-four-row">
+            {favorites.map(f => (
+              <PosterCard key={f.slug} href={`https://letterboxd.com/film/${f.slug}/`}
+                image={f.posterUrl} title={f.filmTitle} meta={f.year || undefined} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Watched */}
       <section style={{ marginTop: 72 }}>
         <SectionHeader title="Recently Watched" linkLabel="View All →" linkHref="/watched" />
-        <div className="dash-grid">
-          {watched.slice(0, 4).map(w => (
-            <DashCard key={w.id} href={w.link || "/watched"}
-              icon="🎬"
-              title={`${w.filmTitle}${w.year ? ` (${w.year})` : ""}`}
-              subtitle={[w.rating, w.note].filter(Boolean).join(" — ") || undefined}
-              meta={format(new Date(w.watchedAt), "MMM yyyy")} />
-          ))}
-        </div>
+        {watched.some(w => w.posterUrl) ? (
+          <div className="poster-grid">
+            {watched.filter(w => w.posterUrl).map(w => (
+              <PosterCard key={w.id} href={w.link}
+                image={w.posterUrl}
+                title={`${w.filmTitle}${w.year ? ` (${w.year})` : ""}`}
+                meta={[w.rating, format(w.watchedAt, "MMM yyyy")].filter(Boolean).join(" · ")} />
+            ))}
+          </div>
+        ) : (
+          <div className="dash-grid">
+            {watched.slice(0, 4).map(w => (
+              <DashCard key={w.id} href={w.link || "/watched"}
+                icon="🎬"
+                title={`${w.filmTitle}${w.year ? ` (${w.year})` : ""}`}
+                subtitle={[w.rating, w.note].filter(Boolean).join(" — ") || undefined}
+                meta={format(w.watchedAt, "MMM yyyy")} />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Footer */}

@@ -2,6 +2,7 @@ import { getWatched } from "@/lib/content";
 import { SectionShell } from "@/components/public/SectionShell";
 import { SectionEntry } from "@/components/public/SectionEntry";
 import { format } from "date-fns";
+import Image from "next/image";
 import type { Metadata } from "next";
 
 export const revalidate = 60;
@@ -13,10 +14,13 @@ export default async function WatchedPage() {
     <SectionShell title="Watched" intro="Films and shows I've been watching lately — usually at hours I shouldn't be awake.">
       {watched.map(w => (
         <SectionEntry key={w.id}
-          meta={format(new Date(w.watchedAt), "MMM yyyy")}
+          meta={format(w.watchedAt, "MMM yyyy")}
           title={`${w.filmTitle}${w.year ? ` (${w.year})` : ""}`}
           description={[w.rating, w.note].filter(Boolean).join(" — ") || undefined}
-          href={w.link || undefined} />
+          href={w.link || undefined}
+          thumb={w.posterUrl
+            ? <Image src={w.posterUrl} alt="" width={56} height={84} style={{ borderRadius: 6, objectFit: "cover" }} />
+            : undefined} />
       ))}
     </SectionShell>
   );

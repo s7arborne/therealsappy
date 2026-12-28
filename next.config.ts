@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
         hostname: "**.public.blob.vercel-storage.com",
         pathname: "/**",
       },
+      {
+        // Film posters from the Letterboxd feed
+        protocol: "https",
+        hostname: "a.ltrbxd.com",
+        pathname: "/**",
+      },
     ],
   },
 };

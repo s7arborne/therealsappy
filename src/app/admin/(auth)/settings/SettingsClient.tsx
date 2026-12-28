@@ -74,7 +74,7 @@ export function SettingsClient({ settings, socials }: { settings: SiteSettings |
           <FieldWrap label="Tagline"><Input name="tagline" defaultValue={s.tagline} /></FieldWrap>
           <FieldWrap label="Intro (Markdown)"><Textarea name="introMd" defaultValue={s.introMd} style={{ minHeight: 100 }} /></FieldWrap>
           <ToggleField name="githubEnabled" label="GitHub integration enabled" defaultChecked={s.githubEnabled} />
-          <ToggleField name="letterboxdEnabled" label="Letterboxd integration enabled" defaultChecked={s.letterboxdEnabled} />
+          <ToggleField name="letterboxdEnabled" label="Show my Letterboxd diary in Watched (uses the Letterboxd social link below)" defaultChecked={s.letterboxdEnabled} />
           <SubmitButton loading={pending} />
         </form>
       </section>

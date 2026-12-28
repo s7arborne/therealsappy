@@ -2,8 +2,8 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-// Number shortcuts 1–6 jump straight to each section's page.
-export const NAV_ROUTES = ["/", "/updates", "/projects", "/games", "/thoughts", "/watched"];
+// Number shortcuts 1–7 jump straight to each section's page.
+export const NAV_ROUTES = ["/", "/updates", "/projects", "/games", "/thoughts", "/watched", "/top-4"];
 
 export function KeyboardNav() {
   const router = useRouter();
