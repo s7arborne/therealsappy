@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
-import { Bell, Code2, Film, Gamepad2, PenLine, UtensilsCrossed } from "lucide-react";
+import { Bell, Code2, Film, PenLine, UtensilsCrossed } from "lucide-react";
 import { getFavoriteFilms, getFoodSpots, getGames, getHomePhotos, getMusic, getProjects, getPublishedThoughts, getUpdates, getWatched } from "@/lib/content";
 import { formatMonth } from "@/lib/dates";
 import { byLastVisit } from "@/lib/food";
@@ -10,6 +10,7 @@ import { projectHref } from "@/lib/projects";
 import { starsText } from "@/lib/stars";
 import { thoughtTitle } from "@/lib/thoughts";
 import { DashCard } from "./DashCard";
+import { GameCard } from "./GameCard";
 import { PlayCard } from "./MusicPicks";
 import { PosterCard } from "./PosterCard";
 import { RatingStars } from "./RatingStars";
@@ -62,11 +63,8 @@ export const HOME_RENDERERS: Record<HomeKey, () => Promise<ReactNode>> = {
     const playing = (await getGames()).filter(g => g.status === "Now Playing").slice(0, 4);
     return playing.length > 0 && (
       <Section id="games" title="Now Playing" href="/games">
-        <div className="dash-grid">
-          {playing.map(g => (
-            <DashCard key={g.id} href={`/games/${g.slug}`} image={g.coverUrl || undefined} icon={<Gamepad2 {...icon} />}
-              title={g.title} subtitle={[g.platform, g.genre].filter(Boolean).join(" · ") || undefined} meta={g.status} />
-          ))}
+        <div className="poster-grid top-four-row">
+          {playing.map(g => <GameCard key={g.id} game={g} meta={g.platform} />)}
         </div>
       </Section>
     );
