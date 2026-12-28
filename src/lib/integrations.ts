@@ -1,12 +1,14 @@
 import { db } from "@/lib/db";
 import { igdbReady, searchIgdb } from "@/lib/igdb";
 import { steamReady } from "@/lib/steam";
+import { spotifyReady } from "@/lib/spotify";
 import { syncLetterboxd } from "@/lib/sync/letterboxd";
+import { syncSpotify } from "@/lib/sync/spotify";
 import { syncSteam } from "@/lib/sync/steam";
 import { syncTmdb } from "@/lib/sync/tmdb";
 import { tmdbReady } from "@/lib/tmdb";
 
-export const INTEGRATION_KEYS = ["letterboxd", "steam", "tmdb", "igdb"] as const;
+export const INTEGRATION_KEYS = ["letterboxd", "spotify", "steam", "tmdb", "igdb"] as const;
 export type IntegrationKey = (typeof INTEGRATION_KEYS)[number];
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -18,6 +20,7 @@ const SERVICES: Record<IntegrationKey, {
   every?: number;
 }> = {
   letterboxd: { ready: () => true, sync: syncLetterboxd, every: 0 },
+  spotify: { ready: spotifyReady, sync: syncSpotify, every: 0 },
   steam: { ready: steamReady, sync: syncSteam, every: 0 },
   tmdb: { ready: tmdbReady, sync: syncTmdb, every: 30 * DAY },
   igdb: { ready: igdbReady, sync: async () => { await searchIgdb("Celeste"); return { message: "Connected", changed: false }; } },
@@ -50,6 +53,7 @@ export async function dueIntegrations(): Promise<IntegrationKey[]> {
     const { every } = SERVICES[key];
     if (every === undefined || !isReady(key)) return false;
     if (key === "letterboxd" && !settings?.letterboxdEnabled) return false;
+    if (key === "spotify" && !rows.some(r => r.key === key && r.secret)) return false; // not connected
     const last = rows.find(r => r.key === key)?.lastSyncAt?.getTime() ?? 0;
     return Date.now() - last >= every;
   });

@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import type { Watched } from "@prisma/client";
 import { letterboxdUsername } from "@/lib/letterboxd";
+import type { Profile } from "@/lib/spotify";
 
 export async function getSiteSettings() {
   return db.siteSettings.findFirst({ where: { id: "default" } });
@@ -86,6 +87,18 @@ export async function getApps() {
   return db.appItem.findMany({ where: { visible: true }, orderBy: [{ order: "asc" }, { name: "asc" }] });
 }
 
+/** Everything the music page shows. It comes from the last sync, never from Spotify directly. */
+export async function getMusic() {
+  const [row, social, playlists, tracks] = await Promise.all([
+    db.integration.findUnique({ where: { key: "spotify" }, select: { data: true } }),
+    db.social.findFirst({ where: { platform: "spotify", visible: true } }),
+    db.playlist.findMany({ where: { visible: true }, orderBy: { order: "asc" } }),
+    db.topTrack.findMany({ orderBy: { rank: "asc" } }),
+  ]);
+  const profile = (row?.data as { profile?: Profile } | undefined)?.profile ?? null;
+  return { profile, profileUrl: social?.url ?? "", playlists, tracks };
+}
+
 export async function getPublishedThoughts() {
   return db.thought.findMany({ where: { published: true }, orderBy: { publishedAt: "desc" } });
 }
@@ -99,7 +112,7 @@ export async function getLatestThought() {
 }
 
 export async function getCounts() {
-  const [updates, projects, games, watched, thoughts, photos, wallpapers, food, apps] = await Promise.all([
+  const [updates, projects, games, watched, thoughts, photos, wallpapers, food, apps, music] = await Promise.all([
     db.update.count({ where: { visible: true } }),
     db.project.count({ where: { visible: true } }),
     db.game.count({ where: { visible: true } }),
@@ -109,6 +122,7 @@ export async function getCounts() {
     db.wallpaper.count({ where: { visible: true } }),
     db.foodSpot.count({ where: { visible: true } }),
     db.appItem.count({ where: { visible: true } }),
+    db.playlist.count({ where: { visible: true } }),
   ]);
-  return { updates, projects, games, watched, thoughts, photos, wallpapers, food, apps };
+  return { updates, projects, games, watched, thoughts, photos, wallpapers, food, apps, music };
 }

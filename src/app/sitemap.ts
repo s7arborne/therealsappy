@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/photos` },
     { url: `${base}/wallpapers` },
     { url: `${base}/food` },
+    { url: `${base}/music` },
     { url: `${base}/apps` },
     { url: `${base}/games` },
     { url: `${base}/watched` },
