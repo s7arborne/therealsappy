@@ -57,6 +57,20 @@ export async function getFavoriteFilms() {
   return db.favoriteFilm.findMany({ orderBy: { order: "asc" } });
 }
 
+/** The newest films on the watchlist. Hidden with the rest while Letterboxd is turned off. */
+export async function getWatchlist() {
+  const settings = await getSiteSettings();
+  return settings?.letterboxdEnabled ? db.watchlistFilm.findMany({ orderBy: { order: "asc" }, take: 4 }) : [];
+}
+
+/** The last four viewings with a poster, and the last four reviews. */
+export function latestFilms(films: Watched[]) {
+  return {
+    recent: films.filter(f => f.posterUrl && f.source !== "letterboxd-undated").slice(0, 4),
+    reviews: films.filter(f => f.reviewHtml).slice(0, 4),
+  };
+}
+
 /** Watched films, newest first. With Letterboxd turned off, only the ones added by hand. */
 export async function getWatched(take?: number): Promise<Watched[]> {
   const settings = await getSiteSettings();

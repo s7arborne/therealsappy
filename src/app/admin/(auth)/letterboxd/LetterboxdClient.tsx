@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -24,13 +24,27 @@ function Poster({ src }: { src: string }) {
 export function LetterboxdClient({ username, films, favorites }: { username: string | null; films: Film[]; favorites: FavoriteFilm[] }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [text, setText] = useState("");
+  const importRef = useRef<HTMLFormElement>(null);
   const [editing, setEditing] = useState<Film | null>(null);
 
   // React refuses javascript: links in JSX, so the bookmark's address is set on the element.
   const bookmarkRef = useCallback((el: HTMLAnchorElement | null) => {
-    if (el && username) el.setAttribute("href", bookmarklet(username));
+    if (el && username) el.setAttribute("href", bookmarklet(username, window.location.origin));
   }, [username]);
+
+  // The bookmark opens this page with what it read after the #. It's only saved once Import is pressed.
+  useEffect(() => {
+    const copied = window.location.hash.match(/^#copied=(.*)$/)?.[1];
+    const box = importRef.current?.elements.namedItem("copied");
+    if (!copied || !(box instanceof HTMLTextAreaElement)) return;
+    try { box.value = decodeURIComponent(copied); } catch { return; }
+    // After Next has set up its router, which would otherwise put the address back.
+    const tidy = setTimeout(() => {
+      window.history.replaceState(null, "", window.location.pathname);
+      toast("Got it from Letterboxd. Press Import to save.");
+    });
+    return () => clearTimeout(tidy);
+  }, []);
 
   const run = (action: () => ReturnType<typeof savePoster>, done?: () => void) =>
     startTransition(async () => {
@@ -52,25 +66,30 @@ export function LetterboxdClient({ username, films, favorites }: { username: str
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 32 }}>Letterboxd</h1>
 
       <section style={{ marginBottom: 48, maxWidth: 640 }}>
-        <h2 style={h2}>Import posters and Top 4</h2>
+        <h2 style={h2}>Update Top 4, watchlist and posters</h2>
         <ol style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.7, paddingLeft: 20, marginBottom: 18, listStyle: "decimal" }}>
           <li>
             Once only: drag this button to your bookmarks bar:{" "}
             <a ref={bookmarkRef} onClick={e => { e.preventDefault(); toast("Drag this to your bookmarks bar instead of clicking it."); }}
               className="admin-btn-primary" style={{ display: "inline-block", padding: "3px 12px", fontSize: 13, cursor: "grab" }}>
-              Copy my posters
+              Update my site
             </a>
           </li>
           <li>
             Open your <a href={profile} target="_blank" rel="noopener noreferrer" style={linkStyle}>profile</a> for
-            your Top 4, or your <a href={`${profile}diary/`} target="_blank" rel="noopener noreferrer" style={linkStyle}>diary</a> for
-            your films. Let the posters load, then click the bookmark.
+            your Top 4, your <a href={`${profile}watchlist/`} target="_blank" rel="noopener noreferrer" style={linkStyle}>watchlist</a>,
+            or your <a href={`${profile}diary/`} target="_blank" rel="noopener noreferrer" style={linkStyle}>diary</a> for
+            custom posters. Let the posters load, then click the bookmark.
           </li>
-          <li>Paste what it copied here.</li>
+          <li>This page opens again with everything filled in. Press Import.</li>
         </ol>
-        <form onSubmit={e => { e.preventDefault(); run(() => importFromLetterboxd(text), () => setText("")); }}>
-          <Textarea aria-label="Copied posters" value={text} onChange={e => setText(e.target.value)} required
-            placeholder="Paste here" style={{ minHeight: 80, marginBottom: 12, fontFamily: "monospace", fontSize: 12 }} />
+        <form ref={importRef} onSubmit={e => {
+          e.preventDefault();
+          const form = e.currentTarget;
+          run(() => importFromLetterboxd(String(new FormData(form).get("copied") ?? "")), () => form.reset());
+        }}>
+          <Textarea name="copied" aria-label="From the bookmark" required
+            placeholder="Filled in by the bookmark" style={{ minHeight: 80, marginBottom: 12, fontFamily: "monospace", fontSize: 12 }} />
           <SubmitButton label="Import" loading={pending} />
         </form>
       </section>

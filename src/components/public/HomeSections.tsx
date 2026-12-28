@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { Bell, Code2, Film, PenLine, UtensilsCrossed } from "lucide-react";
-import { getFavoriteFilms, getFoodSpots, getGames, getHomePhotos, getMusic, getProjects, getPublishedThoughts, getUpdates, getWatched } from "@/lib/content";
+import { getFavoriteFilms, getFoodSpots, getGames, getHomePhotos, getMusic, getProjects, getPublishedThoughts, getUpdates, getWatched, getWatchlist, latestFilms } from "@/lib/content";
 import { formatMonth } from "@/lib/dates";
 import { byLastVisit } from "@/lib/food";
 import type { HomeKey } from "@/lib/home";
@@ -10,17 +10,17 @@ import { projectHref } from "@/lib/projects";
 import { starsText } from "@/lib/stars";
 import { thoughtTitle } from "@/lib/thoughts";
 import { DashCard } from "./DashCard";
+import { LastWatched, Watchlist } from "./FilmRows";
 import { GameCard } from "./GameCard";
 import { PlayCard } from "./MusicPicks";
-import { PosterCard } from "./PosterCard";
-import { RatingStars } from "./RatingStars";
+import { ReviewCard } from "./ReviewCard";
 import { SectionHeader } from "./SectionHeader";
 import { SpotifyLogo } from "./SpotifyLogo";
 import { TopFour } from "./TopFour";
 
 const icon = { size: 16, strokeWidth: 1.7, "aria-hidden": true };
 
-function Section({ id, title, href, children }: { id: HomeKey; title: string; href: string; children: ReactNode }) {
+function Section({ id, title, href, children }: { id: string; title: string; href: string; children: ReactNode }) {
   return (
     <section id={id} className="home-section">
       <SectionHeader title={title} linkLabel="View All →" linkHref={href} />
@@ -90,26 +90,29 @@ export const HOME_RENDERERS: Record<HomeKey, () => Promise<ReactNode>> = {
   },
 
   async watched() {
-    const films = await getWatched(6);
-    const name = (w: (typeof films)[number]) => `${w.filmTitle}${w.year ? ` (${w.year})` : ""}`;
-    return films.length > 0 && (
-      <Section id="watched" title="Recently Watched" href="/watched">
-        {films.some(w => w.posterUrl) ? (
-          <div className="poster-grid">
-            {films.filter(w => w.posterUrl).map(w => (
-              <PosterCard key={w.id} href={w.link || "/watched"} image={w.posterUrl} title={name(w)}
-                meta={<><RatingStars stars={w.stars} />{w.stars ? " · " : ""}{format(w.watchedAt, "MMM yyyy")}</>} />
-            ))}
-          </div>
-        ) : (
-          <div className="dash-grid">
-            {films.slice(0, 4).map(w => (
-              <DashCard key={w.id} href={w.link || "/watched"} icon={<Film {...icon} />} title={name(w)}
-                subtitle={[starsText(w.stars), w.note].filter(Boolean).join(" — ") || undefined} meta={format(w.watchedAt, "MMM yyyy")} />
-            ))}
-          </div>
+    const [films, watchlist] = await Promise.all([getWatched(), getWatchlist()]);
+    const { recent, reviews } = latestFilms(films);
+    return (films.length > 0 || watchlist.length > 0) && (
+      <>
+        {recent.length > 0 ? (
+          <Section id="watched" title="Last Watched" href="/watched"><LastWatched films={recent} /></Section>
+        ) : films.length > 0 && (
+          <Section id="watched" title="Last Watched" href="/watched">
+            <div className="dash-grid">
+              {films.slice(0, 4).map(w => (
+                <DashCard key={w.id} href={w.link || "/watched"} icon={<Film {...icon} />} title={`${w.filmTitle}${w.year ? ` (${w.year})` : ""}`}
+                  subtitle={[starsText(w.stars), w.note].filter(Boolean).join(" — ") || undefined} meta={format(w.watchedAt, "MMM yyyy")} />
+              ))}
+            </div>
+          </Section>
         )}
-      </Section>
+        {reviews.length > 0 && (
+          <Section id="reviews" title="Latest Reviews" href="/watched">
+            <div className="review-list home-reviews">{reviews.map(f => <ReviewCard key={f.id} film={f} />)}</div>
+          </Section>
+        )}
+        {watchlist.length > 0 && <Section id="watchlist" title="Watchlist" href="/watched"><Watchlist films={watchlist} /></Section>}
+      </>
     );
   },
 

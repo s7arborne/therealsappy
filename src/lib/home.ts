@@ -5,7 +5,7 @@ export const HOME_SECTIONS = [
   { key: "games", label: "Now Playing", shows: "Up to 4 games marked Now Playing" },
   { key: "thoughts", label: "Latest Hobby & Thoughts", shows: "Newest 4 posts and entries" },
   { key: "films", label: "Top 4 Films", shows: "The films picked under Letterboxd" },
-  { key: "watched", label: "Recently Watched", shows: "Last 6 films" },
+  { key: "watched", label: "Watched, Reviews and Watchlist", shows: "The last 4 of each from Letterboxd" },
   { key: "photos", label: "Photos", shows: "4 photos, featured ones first" },
   { key: "music", label: "Music", shows: "First 4 playlists, or songs if there are none" },
   { key: "food", label: "Food", shows: "Last 4 places visited" },

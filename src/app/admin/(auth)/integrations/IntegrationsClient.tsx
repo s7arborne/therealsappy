@@ -11,7 +11,7 @@ import { SpotifyConnection } from "./SpotifyConnection";
 export interface ServiceState { key: IntegrationKey; ready: boolean; lastSyncAt: Date | null; lastError: string; lastErrorAt: Date | null; }
 
 const INFO: Record<IntegrationKey, { name: string; does: string; button: string; setup?: { vars: string; href: string } }> = {
-  letterboxd: { name: "Letterboxd", does: "Saves new films and reviews from your public feed.", button: "Sync now" },
+  letterboxd: { name: "Letterboxd", does: "Saves new films and reviews from your public feed. Your Top 4 and watchlist come from the bookmark under Letterboxd.", button: "Sync now" },
   spotify: {
     name: "Spotify", does: "Your profile, and the songs and playlists you pick.", button: "Sync now",
     setup: { vars: "SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET and TOKEN_ENCRYPTION_KEY", href: "https://developer.spotify.com/dashboard" },
@@ -58,8 +58,8 @@ export function IntegrationsClient({ services, scheduled, letterboxdOn, spotify,
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 10 }}>Integrations</h1>
       <p className="admin-note" style={{ marginBottom: 14 }}>
         {scheduled
-          ? "Letterboxd, Spotify and Steam also sync every hour on the live site."
-          : "The hourly sync is off until CRON_SECRET is set. Until then, use the buttons here."}
+          ? "On the live site, Letterboxd also syncs every 15 minutes, and Spotify and Steam every hour."
+          : "The automatic sync is off until CRON_SECRET is set. Until then, use the buttons here."}
       </p>
       {Object.hasOwn(OUTCOMES, outcome) && <p className="admin-alert" role="status">{OUTCOMES[outcome]}</p>}
       {services.map(s => {

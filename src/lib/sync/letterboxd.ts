@@ -25,6 +25,8 @@ export async function syncLetterboxd(): Promise<{ message: string; changed: bool
     const row = findSavedFilm(entry, saved, guids);
     if (!row) {
       saved.push(await db.watched.create({ data }));
+      // Letterboxd takes a film off the watchlist once it's logged.
+      if (entry.slug) await db.watchlistFilm.deleteMany({ where: { slug: entry.slug } });
       added++;
     } else if (differs(row, data)) {
       Object.assign(row, await db.watched.update({ where: { id: row.id }, data }));

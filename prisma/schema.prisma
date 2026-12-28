@@ -132,6 +132,15 @@ model FavoriteFilm {
   tmdbId    Int? // no longer used
 }
 
+// The newest films on the Letterboxd watchlist, as last sent by the bookmark.
+model WatchlistFilm {
+  slug      String @id
+  filmTitle String
+  year      String @default("")
+  posterUrl String
+  order     Int    @default(0)
+}
+
 model Thought {
   id          String    @id @default(cuid())
   slug        String    @unique

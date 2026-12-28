@@ -580,6 +580,8 @@ img {
 .rewatch { display: inline; margin-left: 5px; vertical-align: -1px; }
 
 .review-list { display: flex; flex-direction: column; gap: 14px; }
+.home-reviews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 900px) { .home-reviews { grid-template-columns: minmax(0, 1fr); } }
 .review-card { display: flex; gap: 18px; align-items: flex-start; }
 .review-card .rating-stars { display: block; margin: 4px 0 8px; font-size: 13px; }
 .review-poster { flex: none; border-radius: 6px; object-fit: cover; }

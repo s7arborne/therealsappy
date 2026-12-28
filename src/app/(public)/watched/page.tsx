@@ -1,25 +1,23 @@
-import { Film, Repeat } from "lucide-react";
+import { Film } from "lucide-react";
 import { format } from "date-fns";
 import Image from "next/image";
 import { EmptyState } from "@/components/public/EmptyState";
+import { LastWatched, Watchlist } from "@/components/public/FilmRows";
 import { PageHeader } from "@/components/public/PageHeader";
-import { PosterCard } from "@/components/public/PosterCard";
 import { RatingStars } from "@/components/public/RatingStars";
 import { ReviewCard } from "@/components/public/ReviewCard";
 import { SectionEntry } from "@/components/public/SectionEntry";
 import { SectionHeader } from "@/components/public/SectionHeader";
 import { TopFour } from "@/components/public/TopFour";
-import { getFavoriteFilms, getWatched } from "@/lib/content";
-import { formatDay } from "@/lib/dates";
+import { getFavoriteFilms, getWatched, getWatchlist, latestFilms } from "@/lib/content";
 import { listMeta } from "@/lib/seo";
 
 export const revalidate = 60;
 export const metadata = listMeta("watched");
 
 export default async function WatchedPage() {
-  const [films, favorites] = await Promise.all([getWatched(), getFavoriteFilms()]);
-  const recent = films.filter(f => f.posterUrl && f.source !== "letterboxd-undated").slice(0, 4);
-  const reviews = films.filter(f => f.reviewHtml).slice(0, 4);
+  const [films, favorites, watchlist] = await Promise.all([getWatched(), getFavoriteFilms(), getWatchlist()]);
+  const { recent, reviews } = latestFilms(films);
 
   return (
     <div className="section-page">
@@ -36,25 +34,21 @@ export default async function WatchedPage() {
         {recent.length > 0 && (
           <section className="page-section">
             <SectionHeader title="Last Watched" />
-            <div className="poster-grid top-four">
-              {recent.map(f => (
-                <PosterCard key={f.id} href={f.link || "/watched"} image={f.posterUrl}
-                  title={`${f.filmTitle}${f.year ? ` (${f.year})` : ""}`}
-                  meta={
-                    <>
-                      <RatingStars stars={f.stars} />{f.stars ? " · " : ""}{formatDay(f.watchedAt)}
-                      {f.rewatch && <Repeat size={11} strokeWidth={2} aria-label="Rewatch" className="rewatch" />}
-                    </>
-                  } />
-              ))}
-            </div>
+            <LastWatched films={recent} />
           </section>
         )}
 
         {reviews.length > 0 && (
           <section className="page-section">
-            <SectionHeader title="Reviews" />
+            <SectionHeader title="Latest Reviews" />
             <div className="review-list">{reviews.map(f => <ReviewCard key={f.id} film={f} />)}</div>
+          </section>
+        )}
+
+        {watchlist.length > 0 && (
+          <section className="page-section">
+            <SectionHeader title="Watchlist" />
+            <Watchlist films={watchlist} />
           </section>
         )}
 

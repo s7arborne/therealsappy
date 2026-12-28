@@ -11,10 +11,18 @@ type Result = { ok: true; message: string } | { ok: false; error: string };
 
 const Slug = z.string().regex(/^[a-z0-9-]+$/).max(200);
 
-// What the "Copy my posters" bookmark puts on the clipboard.
+const ImportedFilm = z.object({ slug: Slug, name: z.string().min(1).max(300), url: z.string().max(500) });
+
+const toRows = (films: z.infer<typeof ImportedFilm>[]) => films.map((f, order) => {
+  const [, filmTitle, year] = f.name.match(/^(.*?)(?: \((\d{4})\))?$/) ?? [];
+  return { slug: f.slug, filmTitle: filmTitle || f.name, year: year ?? "", posterUrl: normalizePosterUrl(f.url) ?? "", order };
+});
+
+// What the "Update my site" bookmark sends.
 const ImportSchema = z.object({
   posters: z.array(z.object({ slug: Slug, url: z.string().max(500), custom: z.boolean() })).max(300),
-  favorites: z.array(z.object({ slug: Slug, name: z.string().min(1).max(300), url: z.string().max(500) })).max(4),
+  favorites: z.array(ImportedFilm).max(4),
+  watchlist: z.array(ImportedFilm).max(12).optional(), // only sent from the watchlist page
 });
 
 export async function importFromLetterboxd(text: string): Promise<Result> {
@@ -34,11 +42,9 @@ export async function importFromLetterboxd(text: string): Promise<Result> {
   }
   const custom = [...seen].flatMap(([slug, posterUrl]) => (posterUrl ? [{ slug, posterUrl }] : []));
 
-  const favorites = parsed.data.favorites.map((f, order) => {
-    const [, filmTitle, year] = f.name.match(/^(.*?)(?: \((\d{4})\))?$/) ?? [];
-    return { slug: f.slug, filmTitle: filmTitle || f.name, year: year ?? "", posterUrl: normalizePosterUrl(f.url) ?? "", order };
-  });
-  if (favorites.some(f => !f.posterUrl)) return { ok: false, error: "Unexpected poster address in your Top 4." };
+  const favorites = toRows(parsed.data.favorites);
+  const watchlist = parsed.data.watchlist && toRows(parsed.data.watchlist);
+  if ([...favorites, ...(watchlist ?? [])].some(f => !f.posterUrl)) return { ok: false, error: "Unexpected poster address in your Top 4 or watchlist." };
 
   const replaced = favorites.length ? await db.favoriteFilm.findMany() : [];
   // Films seen with their default poster lose any custom one saved earlier.
@@ -46,10 +52,12 @@ export async function importFromLetterboxd(text: string): Promise<Result> {
     db.letterboxdPoster.deleteMany({ where: { slug: { in: [...seen.keys()] } } }),
     db.letterboxdPoster.createMany({ data: custom }),
     ...(favorites.length ? [db.favoriteFilm.deleteMany(), db.favoriteFilm.createMany({ data: favorites })] : []),
+    ...(watchlist ? [db.watchlistFilm.deleteMany(), db.watchlistFilm.createMany({ data: watchlist })] : []),
   ]);
   await releaseImages(...replaced.map(f => f.posterUrl));
   revalidateSite();
-  return { ok: true, message: `Imported ${custom.length} custom posters${favorites.length ? " and your Top 4" : ""}` };
+  const parts = [favorites.length && "your Top 4", watchlist && "your watchlist", custom.length && `${custom.length} custom posters`].filter(Boolean);
+  return { ok: true, message: parts.length ? `Imported ${parts.join(" and ")}` : "No custom posters on that page" };
 }
 
 export async function savePoster(slug: string, input: string): Promise<Result> {
