@@ -56,6 +56,22 @@ export async function getWatched(): Promise<WatchedEntry[]> {
   return manual.map(w => ({ ...w, posterUrl: "" }));
 }
 
+export async function getAlbums() {
+  return db.album.findMany({ where: { visible: true, photos: { some: { visible: true } } }, orderBy: { order: "asc" } });
+}
+
+export async function getPhotos() {
+  return db.photo.findMany({ where: { visible: true }, orderBy: [{ order: "asc" }, { createdAt: "desc" }], include: { media: true } });
+}
+
+export async function getPhoto(id: string) {
+  return db.photo.findFirst({ where: { id, visible: true }, include: { media: true } });
+}
+
+export async function getWallpapers() {
+  return db.wallpaper.findMany({ where: { visible: true }, orderBy: [{ order: "asc" }, { createdAt: "desc" }], include: { media: true } });
+}
+
 export async function getPublishedThoughts() {
   return db.thought.findMany({ where: { published: true }, orderBy: { publishedAt: "desc" } });
 }
@@ -69,12 +85,14 @@ export async function getLatestThought() {
 }
 
 export async function getCounts() {
-  const [updates, projects, games, watched, thoughts] = await Promise.all([
+  const [updates, projects, games, watched, thoughts, photos, wallpapers] = await Promise.all([
     db.update.count({ where: { visible: true } }),
     db.project.count({ where: { visible: true } }),
     db.game.count({ where: { visible: true } }),
     db.watched.count({ where: { visible: true } }),
     db.thought.count({ where: { published: true } }),
+    db.photo.count({ where: { visible: true } }),
+    db.wallpaper.count({ where: { visible: true } }),
   ]);
-  return { updates, projects, games, watched, thoughts };
+  return { updates, projects, games, watched, thoughts, photos, wallpapers };
 }

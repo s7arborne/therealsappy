@@ -6,6 +6,14 @@ import { MAX_UPLOAD_BYTES, UPLOAD_TYPES } from "@/lib/upload-limits";
 const DISPLAY_EDGE = 2000;
 const THUMB_EDGE = 800;
 const BLUR_EDGE = 16;
+const FALLBACK_EDGE = 4000; // iPhones refuse to draw canvases over about 16 megapixels
+
+/** The first frame of an image as a PNG file, so animated previews stay still. */
+export async function stillImage(source: Blob): Promise<File> {
+  const bitmap = await createImageBitmap(source);
+  try { return new File([await render(bitmap, Infinity, "image/png", 1)], "preview.png", { type: "image/png" }); }
+  finally { bitmap.close(); }
+}
 
 /** Draws the picture at a new size. Going through a canvas also drops EXIF, GPS included. */
 async function render(source: ImageBitmap, edge: number, type: string, quality: number): Promise<Blob> {
@@ -34,6 +42,13 @@ function toDataUrl(blob: Blob): Promise<string> {
   });
 }
 
+async function sizeOf(blob: Blob): Promise<{ width: number; height: number }> {
+  const bitmap = await createImageBitmap(blob);
+  const size = { width: bitmap.width, height: bitmap.height };
+  bitmap.close();
+  return size;
+}
+
 function checkFile(file: File) {
   if (/^image\/hei[cf]/.test(file.type) || /\.hei[cf]$/i.test(file.name)) {
     throw new Error("HEIC photos can't be read by most browsers. Export it as JPEG, or set iPhone Camera → Formats → Most Compatible.");
@@ -54,10 +69,11 @@ export async function uploadImage(file: File, onProgress?: (percent: number) => 
   catch { throw new Error("This file couldn't be read as an image."); }
 
   try {
-    const { width, height } = bitmap;
     const animated = file.type === "image/gif"; // re-drawing would keep only the first frame
     const fullType = file.type === "image/jpeg" || file.type === "image/png" ? file.type : "image/webp";
-    const full = animated ? file : await render(bitmap, Infinity, fullType, 0.95);
+    const full = animated ? file : await render(bitmap, Infinity, fullType, 0.95)
+      .catch(() => render(bitmap, FALLBACK_EDGE, fullType, 0.95));
+    const { width, height } = await sizeOf(full);
     if (full.size > MAX_UPLOAD_BYTES) throw new Error("Image too large once processed (max 50 MB).");
     const display = animated ? null : await render(bitmap, DISPLAY_EDGE, "image/webp", 0.85);
     const thumb = await render(bitmap, THUMB_EDGE, "image/webp", 0.8);

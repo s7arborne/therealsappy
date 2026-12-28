@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 export interface LightboxItem { id: string; src: string; alt: string; width: number; height: number; blur?: string; caption?: ReactNode; }
@@ -20,12 +20,18 @@ export function Lightbox({ items, index, onIndex, onClose }: LightboxProps) {
   const touchX = useRef<number | null>(null);
   const item = items[index];
 
-  useEffect(() => {
+  // Layout effect, so the dialog closes while still in the page and focus returns to the opener.
+  useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
     dialog.showModal();
     return () => dialog.close();
   }, []);
+
+  // Fetch the neighbours early so moving on feels instant.
+  useEffect(() => {
+    for (const near of [items[index + 1], items[index - 1]]) if (near) new Image().src = near.src;
+  }, [items, index]);
 
   if (!item) return null;
 

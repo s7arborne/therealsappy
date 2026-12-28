@@ -533,6 +533,36 @@ img {
 
 .rating-stars { color: var(--fg); letter-spacing: 0.02em; white-space: nowrap; }
 
+/* Photos grow from the --row height until each row is full. The cap stops a lone photo before a
+   panorama from ballooning, and the spacer keeps the last row from stretching. */
+.photo-rows { display: flex; flex-wrap: wrap; gap: 10px; --row: clamp(110px, 12vw, 170px); }
+.photo-rows::after { content: ""; flex: 10000 0 0; }
+.photo-tile {
+  flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+  aspect-ratio: var(--ratio);
+  min-width: 0;
+  max-width: min(100%, calc(var(--ratio) * var(--row) * 2.4));
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid var(--glass-bd);
+  background-size: cover;
+  transition: transform 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+.photo-tile:hover { transform: translateY(-3px); border-color: var(--accent); }
+.photo-tile img, .poster-frame > img { width: 100%; height: 100%; object-fit: cover; }
+
+.poster-frame.wide { aspect-ratio: 16 / 9; }
+.poster-frame.phone { aspect-ratio: 9 / 19.5; }
+.poster-frame { background-size: cover; }
+.wallpaper { position: relative; min-width: 0; }
+.wallpaper .poster-title { padding-right: 34px; }
+.wallpaper-tag { align-self: flex-start; }
+.wallpaper-download { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; transition: color 0.2s; }
+.wallpaper-download:hover { color: var(--accent); }
+.wallpaper > .wallpaper-download { position: absolute; right: 0; bottom: 8px; padding: 8px; }
+
+.lightbox-title { display: block; color: var(--fg); font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -555,7 +585,7 @@ img {
   color: var(--fg);
   touch-action: pan-y pinch-zoom;
 }
-.lightbox::backdrop { background: color-mix(in srgb, var(--bg) 94%, transparent); }
+.lightbox::backdrop { background: color-mix(in srgb, var(--bg) 97%, transparent); }
 .lightbox figure {
   display: flex;
   flex-direction: column;
@@ -700,6 +730,8 @@ img {
   .admin-table:has(.admin-drag-handle) :is(th, td):first-child { display: none; }
   .admin-table :is(th, td) { padding-left: 4px !important; padding-right: 4px !important; }
   .admin-table .admin-icon-btn { padding: 5px !important; }
+  .admin-wide { display: none; }
+  .admin-bulk { top: 64px; }
   /* 16px stops iOS zooming in on focus */
   .admin-field, .admin-search { font-size: 16px !important; }
 }
@@ -727,6 +759,41 @@ img {
   transition: background .15s, color .15s, border-color .15s;
 }
 .admin-signout:hover { background: var(--glass); color: var(--fg); border-color: var(--glass-bd); }
+
+.admin-drop {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 30px 16px;
+  border: 1px dashed var(--glass-bd);
+  border-radius: 12px;
+  background: var(--glass);
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.admin-drop:hover, .admin-drop.over { border-color: var(--accent); color: var(--fg); }
+.admin-uploads { list-style: none; margin: 12px 0 0; padding: 0; font-size: 13px; color: var(--muted); }
+.admin-uploads li { display: flex; align-items: center; gap: 10px; min-height: 34px; border-bottom: 1px solid var(--line); }
+.admin-uploads .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); }
+.admin-uploads .problem { flex: 2; color: var(--accent); }
+.admin-uploads progress { width: 110px; accent-color: var(--accent); }
+.admin-options { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 14px 0 28px; font-size: 13px; color: var(--muted); }
+.admin-options label { display: inline-flex; align-items: center; gap: 8px; }
+.admin-options select, .admin-bulk select { width: auto !important; }
+.admin-options input, .admin-check { accent-color: var(--accent); width: 16px; height: 16px; }
+.admin-bulk {
+  position: sticky; top: 8px; z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px 14px; margin-bottom: 14px;
+  border: 1px solid var(--glass-bd); border-radius: 12px; background: var(--panel); font-size: 13px;
+}
+.admin-bulk button { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--glass-bd); background: var(--glass); color: var(--fg); cursor: pointer; }
+.admin-bulk button.danger { color: var(--accent); border-color: var(--accent); }
+.admin-thumb { width: 52px; height: 40px; object-fit: cover; border-radius: 6px; max-width: none; }
 
 /* Buttons */
 .admin-btn-primary {

@@ -7,6 +7,8 @@ export interface Column<T> {
   key: string;
   header: string;
   render?: (row: T) => React.ReactNode;
+  /** Left out on phones. */
+  wide?: boolean;
 }
 
 interface AdminTableProps<T extends { id: string; visible?: boolean }> {
@@ -19,10 +21,15 @@ interface AdminTableProps<T extends { id: string; visible?: boolean }> {
   onReorder?: (ids: string[]) => Promise<void>;
   /** Keys whose values are matched against the live search box. */
   searchKeys?: string[];
+  /** More text to search, for values that aren't plain columns. */
+  searchText?: (row: T) => string;
+  /** Adds a checkbox to each row. */
+  selected?: string[];
+  onSelect?: (ids: string[]) => void;
 }
 
 export function AdminTable<T extends { id: string; visible?: boolean }>({
-  data, columns, onEdit, onDelete, onToggleVisible, onReorder, searchKeys,
+  data, columns, onEdit, onDelete, onToggleVisible, onReorder, searchKeys, searchText, selected = [], onSelect,
 }: AdminTableProps<T>) {
   const [rows, setRows] = useState(data);
   const [prevData, setPrevData] = useState(data);
@@ -41,8 +48,11 @@ export function AdminTable<T extends { id: string; visible?: boolean }>({
     if (!q || !searchKeys?.length) return rows;
     return rows.filter(r =>
       searchKeys.some(k => String((r as Record<string, unknown>)[k] ?? "").toLowerCase().includes(q))
+      || searchText?.(r).toLowerCase().includes(q)
     );
-  }, [rows, query, searchKeys]);
+  }, [rows, query, searchKeys, searchText]);
+
+  const allSelected = filtered.length > 0 && filtered.every(r => selected.includes(r.id));
 
   const dragEnabled = !!onReorder && !query.trim();
 
@@ -80,7 +90,13 @@ export function AdminTable<T extends { id: string; visible?: boolean }>({
           <thead>
             <tr>
               {dragEnabled && <th style={{ width: 28 }}></th>}
-              {columns.map(c => <th key={c.key}>{c.header}</th>)}
+              {onSelect && (
+                <th style={{ width: 28 }}>
+                  <input type="checkbox" className="admin-check" aria-label="Select all" checked={allSelected}
+                    onChange={() => onSelect(allSelected ? [] : filtered.map(r => r.id))} />
+                </th>
+              )}
+              {columns.map(c => <th key={c.key} className={c.wide ? "admin-wide" : undefined}>{c.header}</th>)}
               <th style={{ textAlign: "right" }}></th>
             </tr>
           </thead>
@@ -101,8 +117,14 @@ export function AdminTable<T extends { id: string; visible?: boolean }>({
                     </span>
                   </td>
                 )}
+                {onSelect && (
+                  <td style={{ width: 28 }}>
+                    <input type="checkbox" className="admin-check" aria-label="Select" checked={selected.includes(row.id)}
+                      onChange={() => onSelect(selected.includes(row.id) ? selected.filter(x => x !== row.id) : [...selected, row.id])} />
+                  </td>
+                )}
                 {columns.map(c => (
-                  <td key={c.key}>
+                  <td key={c.key} className={c.wide ? "admin-wide" : undefined}>
                     {c.render ? c.render(row) : String((row as Record<string, unknown>)[c.key] ?? "")}
                   </td>
                 ))}
