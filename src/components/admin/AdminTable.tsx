@@ -14,8 +14,9 @@ export interface Column<T> {
 interface AdminTableProps<T extends { id: string; visible?: boolean }> {
   data: T[];
   columns: Column<T>[];
-  onEdit: (row: T) => void;
-  onDelete: (id: string) => Promise<void>;
+  onEdit?: (row: T) => void;
+  /** May return a message to show instead of "Deleted". */
+  onDelete: (id: string) => Promise<void | string>;
   onToggleVisible?: (id: string, visible: boolean) => Promise<void>;
   /** Enables drag-to-reorder. Receives the full ordered list of ids. */
   onReorder?: (ids: string[]) => Promise<void>;
@@ -137,7 +138,7 @@ export function AdminTable<T extends { id: string; visible?: boolean }>({
                           disabled={deleting === row.id}
                           onClick={async () => {
                             setDeleting(row.id);
-                            try { await onDelete(row.id); toast.success("Deleted"); }
+                            try { toast.success(await onDelete(row.id) || "Deleted"); }
                             catch { toast.error("Failed to delete"); }
                             finally { setDeleting(null); setConfirmId(null); }
                           }}>
@@ -164,9 +165,11 @@ export function AdminTable<T extends { id: string; visible?: boolean }>({
                             {row.visible ? <Eye size={16} /> : <EyeOff size={16} />}
                           </button>
                         )}
-                        <button className="admin-icon-btn" aria-label="Edit" onClick={() => onEdit(row)}>
-                          <Pencil size={16} />
-                        </button>
+                        {onEdit && (
+                          <button className="admin-icon-btn" aria-label="Edit" onClick={() => onEdit(row)}>
+                            <Pencil size={16} />
+                          </button>
+                        )}
                         <button className="admin-icon-btn danger" aria-label="Delete" onClick={() => setConfirmId(row.id)}>
                           <Trash2 size={16} />
                         </button>

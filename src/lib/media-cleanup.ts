@@ -16,6 +16,7 @@ async function inUse(urls: string[], mediaId?: string): Promise<boolean> {
     db.thought.count({ where: { OR: [{ imageUrl: is }, ...mentions("bodyMd")] } }),
     db.game.count({ where: { OR: [{ coverUrl: is }, ...mentions("reviewMd")] } }),
     db.watched.count({ where: { posterUrl: is } }),
+    db.favoriteFilm.count({ where: { posterUrl: is } }),
     db.siteSettings.count({ where: { OR: mentions("introMd") } }),
     db.appItem.count({ where: { iconUrl: is } }),
     db.foodSpot.count({ where: { imageUrl: is } }),

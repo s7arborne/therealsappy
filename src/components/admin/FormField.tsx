@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { starsText } from "@/lib/stars";
 import type { InputHTMLAttributes, TextareaHTMLAttributes, SelectHTMLAttributes } from "react";
 
 const fieldStyle = {
@@ -35,6 +36,18 @@ export function Select({ children, className, ...props }: SelectHTMLAttributes<H
     </select>
   );
 }
+
+/** Half-star ratings, stored as 1 to 10. Read it back with `starsValue`. */
+export function StarsSelect({ name, defaultValue }: { name: string; defaultValue?: number | null }) {
+  return (
+    <Select name={name} defaultValue={defaultValue ?? ""}>
+      <option value="">No rating</option>
+      {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(n => <option key={n} value={n}>{starsText(n)} ({n / 2})</option>)}
+    </Select>
+  );
+}
+
+export const starsValue = (fd: FormData, name: string) => Number(fd.get(name)) || null;
 
 /**
  * A self-contained toggle switch that submits with the form via its own

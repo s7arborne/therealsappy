@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 
 interface SectionEntryProps {
   meta?: string;       // left gutter (date / status / category)
-  title: string;
-  description?: string;
+  title: ReactNode;
+  description?: ReactNode;
   tag?: string;        // small chip beside the title
   href?: string;
   thumb?: ReactNode;   // optional leading visual (e.g. game cover)

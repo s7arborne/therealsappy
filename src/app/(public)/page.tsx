@@ -1,5 +1,6 @@
 import { getSiteSettings, getUpdates, getProjects, getGames, getWatched, getFavoriteFilms, getPublishedThoughts } from "@/lib/content";
 import { renderMarkdown } from "@/lib/markdown";
+import { starsText } from "@/lib/stars";
 import { format } from "date-fns";
 import { Bell, Code2, Film, Gamepad2, PenLine } from "lucide-react";
 import { Greeting } from "@/components/public/Greeting";
@@ -7,6 +8,7 @@ import { TipsGrid } from "@/components/public/TipsGrid";
 import { SectionHeader } from "@/components/public/SectionHeader";
 import { DashCard } from "@/components/public/DashCard";
 import { PosterCard } from "@/components/public/PosterCard";
+import { RatingStars } from "@/components/public/RatingStars";
 import { TopFour } from "@/components/public/TopFour";
 import type { Metadata } from "next";
 
@@ -26,12 +28,13 @@ export default async function HomePage() {
     getUpdates(),
     getProjects(),
     getGames(),
-    getWatched(),
+    getWatched().then(films => films.slice(0, 6)),
     getFavoriteFilms(),
     getPublishedThoughts(),
   ]);
 
   const introHtml = settings?.introMd ? renderMarkdown(settings.introMd) : "";
+  const playing = games.filter(g => g.status === "Now Playing");
   const name = settings?.name ?? "Sappy";
 
   return (
@@ -70,11 +73,11 @@ export default async function HomePage() {
       </section>
 
       {/* Games */}
-      <section style={{ marginTop: 72 }}>
+      {playing.length > 0 && <section style={{ marginTop: 72 }}>
         <SectionHeader title="Now Playing" linkLabel="View All →" linkHref="/games" />
         <div className="dash-grid">
-          {games.slice(0, 4).map(g => (
-            <DashCard key={g.id} href="/games"
+          {playing.slice(0, 4).map(g => (
+            <DashCard key={g.id} href={`/games/${g.slug}`}
               image={g.coverUrl || undefined}
               icon={<Gamepad2 size={16} strokeWidth={1.7} />}
               title={g.title}
@@ -82,7 +85,7 @@ export default async function HomePage() {
               meta={g.status} />
           ))}
         </div>
-      </section>
+      </section>}
 
       {/* Thoughts */}
       <section style={{ marginTop: 72 }}>
@@ -113,10 +116,10 @@ export default async function HomePage() {
         {watched.some(w => w.posterUrl) ? (
           <div className="poster-grid">
             {watched.filter(w => w.posterUrl).map(w => (
-              <PosterCard key={w.id} href={w.link}
+              <PosterCard key={w.id} href={w.link || "/watched"}
                 image={w.posterUrl}
                 title={`${w.filmTitle}${w.year ? ` (${w.year})` : ""}`}
-                meta={[w.rating, format(w.watchedAt, "MMM yyyy")].filter(Boolean).join(" · ")} />
+                meta={<><RatingStars stars={w.stars} />{w.stars ? " · " : ""}{format(w.watchedAt, "MMM yyyy")}</>} />
             ))}
           </div>
         ) : (
@@ -125,7 +128,7 @@ export default async function HomePage() {
               <DashCard key={w.id} href={w.link || "/watched"}
                 icon={<Film size={16} strokeWidth={1.7} />}
                 title={`${w.filmTitle}${w.year ? ` (${w.year})` : ""}`}
-                subtitle={[w.rating, w.note].filter(Boolean).join(" — ") || undefined}
+                subtitle={[starsText(w.stars), w.note].filter(Boolean).join(" — ") || undefined}
                 meta={format(w.watchedAt, "MMM yyyy")} />
             ))}
           </div>

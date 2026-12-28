@@ -563,6 +563,50 @@ img {
 
 .lightbox-title { display: block; color: var(--fg); font-size: 15px; font-weight: 600; margin-bottom: 4px; }
 
+.page-section { margin-bottom: 56px; }
+.rewatch { display: inline; margin-left: 5px; vertical-align: -1px; }
+
+.review-list { display: flex; flex-direction: column; gap: 14px; }
+.review-card { display: flex; gap: 18px; align-items: flex-start; }
+.review-card .rating-stars { display: block; margin: 4px 0 8px; font-size: 13px; }
+.review-poster { flex: none; border-radius: 6px; object-fit: cover; }
+.review-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.review-spoiler summary { color: var(--muted); font-size: 13.5px; cursor: pointer; }
+.review-spoiler .review-text { margin-top: 8px; }
+.review-link { display: inline-block; margin-top: 10px; font-size: 12px; color: var(--muted); transition: color 0.2s; }
+
+.tmdb-credit { display: flex; align-items: center; gap: 14px; margin-top: 48px; color: var(--muted); font-size: 11.5px; }
+.tmdb-credit a { flex: none; }
+
+.profile-links { display: flex; gap: 20px; margin: -24px 0 44px; }
+.profile-links a { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; transition: color 0.2s; }
+.profile-links a:hover { color: var(--accent); }
+.filter-rows { display: flex; flex-wrap: wrap; column-gap: 14px; }
+.filter-rows .filter-tabs { margin-bottom: 14px; }
+.filter-rows + * { margin-top: 14px; }
+
+.game-thumb { display: block; width: 56px; }
+.game-thumb .poster-frame { margin: 0; border-radius: 6px; }
+.back-link { display: inline-block; margin-bottom: 32px; color: var(--muted); font-size: 13px; }
+.game-head { display: grid; grid-template-columns: 220px 1fr; gap: 40px; align-items: end; margin-bottom: 56px; }
+.game-head .poster-frame { margin: 0; }
+.game-head h1 { font-size: clamp(30px, 5vw, 56px); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; margin-bottom: 26px; }
+.game-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px 24px; }
+.game-facts dt { color: var(--muted); font-size: 11.5px; margin-bottom: 3px; }
+.game-facts dd { font-size: 13.5px; }
+@media (max-width: 620px) {
+  .game-head { grid-template-columns: 1fr; gap: 26px; }
+  .game-head .poster-frame { width: 150px; }
+}
+
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -676,6 +720,8 @@ img {
 .prose-content strong { color: var(--fg); font-weight: 600; }
 .prose-content em { color: var(--fg); }
 .prose-content ul,.prose-content ol { padding-left: 1.5em; margin-bottom: 1em; }
+.prose-content ul { list-style: disc; }
+.prose-content ol { list-style: decimal; }
 .prose-content blockquote { border-left: 3px solid var(--accent); padding-left: 1em; color: var(--muted); margin: 1em 0; }
 .prose-content code { font-family: monospace; background: var(--glass); padding: 2px 6px; border-radius: 4px; font-size: .9em; }
 .sec-link:hover { color: var(--accent) !important; }
@@ -794,6 +840,23 @@ img {
 .admin-bulk button { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--glass-bd); background: var(--glass); color: var(--fg); cursor: pointer; }
 .admin-bulk button.danger { color: var(--accent); border-color: var(--accent); }
 .admin-thumb { width: 52px; height: 40px; object-fit: cover; border-radius: 6px; max-width: none; }
+.admin-thumb.poster { width: 34px; height: 51px; flex: none; }
+.admin-note { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.admin-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.admin-find { display: flex; gap: 8px; }
+.admin-find button { flex: none; }
+.admin-choices { list-style: none; margin: 10px 0 18px; padding: 0; max-height: 320px; overflow-y: auto; font-size: 13.5px; }
+.admin-choices li { border-bottom: 1px solid var(--line); }
+.admin-choices :is(button, label, .row) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 7px 4px; text-align: left; color: var(--fg); }
+.admin-choices :is(button, label) { cursor: pointer; }
+.admin-choices :is(button, label):hover { background: var(--glass); }
+.admin-choices .grow { flex: 1; min-width: 0; }
+.admin-choices small { color: var(--muted); font-size: 12px; }
+.admin-choices .row button { width: auto; min-height: 0; padding: 7px; }
+.admin-service { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.admin-service > div { flex: 1; min-width: 240px; }
+.admin-service h2 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.admin-service .problem { color: var(--accent); }
 
 /* Buttons */
 .admin-btn-primary {

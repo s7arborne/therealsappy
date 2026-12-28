@@ -3,14 +3,14 @@ import { useCallback, useState, useTransition } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import type { FavoriteFilm } from "@prisma/client";
+import type { FavoriteFilm, Watched } from "@prisma/client";
 import { FieldWrap, Input, Textarea, SubmitButton } from "@/components/admin/FormField";
 import { AdminDialog } from "@/components/admin/AdminDialog";
 import { importFromLetterboxd, resetPoster, savePoster } from "@/lib/actions/letterboxd";
-import type { DiaryEntry } from "@/lib/letterboxd";
 import { bookmarklet } from "./bookmarklet";
+import { TopFourEditor } from "./TopFourEditor";
 
-type Film = DiaryEntry & { custom: boolean };
+type Film = Watched & { custom: boolean };
 
 const h2 = { fontSize: 18, fontWeight: 600, marginBottom: 12 };
 const linkStyle = { color: "var(--accent)" };
@@ -21,7 +21,7 @@ function Poster({ src }: { src: string }) {
     : <span style={{ display: "block", width: 56, height: 84, borderRadius: 6, background: "var(--glass)" }} />;
 }
 
-export function LetterboxdClient({ username, films, favorites }: { username: string | null; films: Film[]; favorites: FavoriteFilm[] }) {
+export function LetterboxdClient({ username, films, favorites, canSearch }: { username: string | null; films: Film[]; favorites: FavoriteFilm[]; canSearch: boolean }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [text, setText] = useState("");
@@ -64,7 +64,7 @@ export function LetterboxdClient({ username, films, favorites }: { username: str
           <li>
             Open your <a href={profile} target="_blank" rel="noopener noreferrer" style={linkStyle}>profile</a> for
             your Top 4, or your <a href={`${profile}diary/`} target="_blank" rel="noopener noreferrer" style={linkStyle}>diary</a> for
-            your last 50 films. Let the posters load, then click the bookmark.
+            your films. Let the posters load, then click the bookmark.
           </li>
           <li>Paste what it copied here.</li>
         </ol>
@@ -77,15 +77,7 @@ export function LetterboxdClient({ username, films, favorites }: { username: str
 
       <section style={{ marginBottom: 48 }}>
         <h2 style={h2}>Top 4</h2>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 20 }}>
-          {favorites.map(f => (
-            <div key={f.slug} style={{ width: 110, fontSize: 13 }}>
-              <Poster src={f.posterUrl} />
-              <div style={{ marginTop: 6 }}>{f.filmTitle}</div>
-            </div>
-          ))}
-          {!favorites.length && <p style={{ color: "var(--muted)", fontSize: 14 }}>Import from your profile page to fill this in.</p>}
-        </div>
+        <TopFourEditor favorites={favorites} canSearch={canSearch} />
       </section>
 
       <section>
@@ -109,7 +101,7 @@ export function LetterboxdClient({ username, films, favorites }: { username: str
             ))}
           </tbody>
         </table>
-        {!films.length && <p className="admin-empty">No films in your Letterboxd feed right now.</p>}
+        {!films.length && <p className="admin-empty">No films yet. Press Sync now under Integrations.</p>}
       </section>
 
       <AdminDialog title={editing ? `Poster for ${editing.filmTitle}` : ""} open={!!editing} onClose={() => setEditing(null)}>

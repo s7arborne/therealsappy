@@ -1,10 +1,11 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 
 interface PosterCardProps {
   href: string;
   image: string;
   title: string;
-  meta?: string;
+  meta?: ReactNode;
 }
 
 /** A film poster at its native 2:3 shape, with the caption underneath. */
