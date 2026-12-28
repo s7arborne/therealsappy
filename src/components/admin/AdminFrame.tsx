@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { AdminDock } from "./AdminDock";
 import { AdminNav } from "./AdminNav";
 
 /** Admin sidebar and content. On a phone the sidebar folds into a menu button. */
@@ -26,6 +27,7 @@ export function AdminFrame({ basePath, footer, children }: { basePath: string; f
         </div>
       </aside>
       <main className="admin-main">{children}</main>
+      <AdminDock basePath={basePath} />
     </div>
   );
 }

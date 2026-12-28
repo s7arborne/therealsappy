@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { FieldWrap, Input, Select, StarsSelect, starsValue, SubmitButton, Textarea, ToggleField } from "@/components/admin/FormField";
+import { FieldWrap, Input, Select, StarsSelect, starsValue, SaveBar, Textarea, ToggleField } from "@/components/admin/FormField";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { saveFoodSpot } from "@/lib/actions/food";
 import { today } from "@/lib/dates";
@@ -58,10 +58,10 @@ export function FoodForm({ spot, initialStatus, spots, onSaved }: Props) {
       {(["cuisine", "city", "area"] as const).map(k => (
         <datalist key={k} id={`food-${k}`}>{known(k).map(v => <option key={v} value={v} />)}</datalist>
       ))}
-      <FieldWrap label="Photo"><ImageUpload name="imageUrl" defaultValue={spot?.imageUrl} /></FieldWrap>
+      <FieldWrap label="Photo" half><ImageUpload name="imageUrl" defaultValue={spot?.imageUrl} /></FieldWrap>
       {been
-        ? <FieldWrap label="What to order"><Textarea name="whatToOrder" aria-label="What to order" defaultValue={spot?.whatToOrder} style={small} /></FieldWrap>
-        : <FieldWrap label="Why I want to go"><Textarea name="whyGo" aria-label="Why I want to go" defaultValue={spot?.whyGo} style={small} /></FieldWrap>}
+        ? <FieldWrap label="What to order" half><Textarea name="whatToOrder" aria-label="What to order" defaultValue={spot?.whatToOrder} style={small} /></FieldWrap>
+        : <FieldWrap label="Why I want to go" half><Textarea name="whyGo" aria-label="Why I want to go" defaultValue={spot?.whyGo} style={small} /></FieldWrap>}
 
       <details open={!!spot}>
         <summary className="admin-note" style={{ cursor: "pointer", padding: "6px 0", marginBottom: 12 }}>More details</summary>
@@ -79,8 +79,7 @@ export function FoodForm({ spot, initialStatus, spots, onSaved }: Props) {
           <FieldWrap label="Tags, by commas"><Input name="tags" aria-label="Tags" defaultValue={spot?.tags.join(", ")} /></FieldWrap>
         </div>
       </details>
-      <ToggleField name="visible" label="Published" defaultChecked={spot?.visible ?? true} />
-      <SubmitButton loading={pending} />
+      <SaveBar loading={pending}><ToggleField name="visible" label="Published" defaultChecked={spot?.visible ?? true} /></SaveBar>
     </form>
   );
 }

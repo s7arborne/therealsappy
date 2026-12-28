@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { Playlist } from "@prisma/client";
 import { toast } from "sonner";
-import { FieldWrap, Input, SubmitButton } from "@/components/admin/FormField";
+import { FieldWrap, Input, SaveBar } from "@/components/admin/FormField";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { savePlaylist } from "@/lib/actions/spotify";
 
@@ -28,7 +28,7 @@ export function PlaylistForm({ playlist, onSaved }: { playlist: Playlist | null;
       <FieldWrap label="Link to the playlist"><Input name="url" aria-label="Link" type="url" required defaultValue={playlist?.url} placeholder="https://open.spotify.com/playlist/…" /></FieldWrap>
       <FieldWrap label="Title"><Input name="title" aria-label="Title" required maxLength={200} defaultValue={playlist?.title} /></FieldWrap>
       <FieldWrap label="Cover"><ImageUpload name="coverUrl" defaultValue={playlist?.coverUrl} /></FieldWrap>
-      <SubmitButton loading={saving} />
+      <SaveBar loading={saving} />
     </form>
   );
 }

@@ -2,8 +2,9 @@
 import { useState, useTransition } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useShowMore } from "@/components/admin/ShowMore";
 import type { FoodVisit } from "@prisma/client";
-import { FieldWrap, Input, StarsSelect, starsValue, SubmitButton, Textarea } from "@/components/admin/FormField";
+import { FieldWrap, Input, StarsSelect, starsValue, SaveBar, Textarea } from "@/components/admin/FormField";
 import { deleteFoodVisit, markVisited, saveFoodVisit } from "@/lib/actions/food";
 import { dayValue, formatDay, today } from "@/lib/dates";
 import type { SpotRow } from "./FoodClient";
@@ -36,13 +37,14 @@ export function MarkVisited({ spot, onSaved }: Props) {
       </div>
       <FieldWrap label="What to order"><Textarea name="whatToOrder" aria-label="What to order" defaultValue={spot.whatToOrder} style={{ minHeight: 70 }} /></FieldWrap>
       <FieldWrap label="Note on this visit"><Textarea name="note" aria-label="Note on this visit" style={{ minHeight: 70 }} /></FieldWrap>
-      <SubmitButton label="Mark as visited" loading={pending} />
+      <SaveBar label="Mark as visited" loading={pending} />
     </form>
   );
 }
 
 export function FoodVisits({ spot, onSaved }: Props) {
   const [editing, setEditing] = useState<FoodVisit | null>(null);
+  const [shown, more] = useShowMore(spot.visits, 6);
   const [pending, run] = useRun(onSaved);
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -51,9 +53,14 @@ export function FoodVisits({ spot, onSaved }: Props) {
   };
   return (
     <>
+      <form key={editing?.id ?? "new"} onSubmit={submit}>
+        <FieldWrap label={editing ? "Date (editing)" : "Date"}><Input name="date" aria-label="Date" type="date" required defaultValue={editing ? dayValue(editing.date) : today()} /></FieldWrap>
+        <FieldWrap label="Note"><Textarea name="note" aria-label="Note" defaultValue={editing?.note} style={{ minHeight: 70 }} /></FieldWrap>
+        <SaveBar label={editing ? "Save visit" : "Add visit"} loading={pending} />
+      </form>
       {spot.visits.length > 0 && (
         <ul className="admin-choices">
-          {spot.visits.map(v => (
+          {shown.map(v => (
             <li key={v.id}>
               <div className="row">
                 <span className="grow">{formatDay(v.date)}{v.note && <><br /><small>{v.note}</small></>}</span>
@@ -65,11 +72,7 @@ export function FoodVisits({ spot, onSaved }: Props) {
           ))}
         </ul>
       )}
-      <form key={editing?.id ?? "new"} onSubmit={submit}>
-        <FieldWrap label={editing ? "Date (editing)" : "Date"}><Input name="date" aria-label="Date" type="date" required defaultValue={editing ? dayValue(editing.date) : today()} /></FieldWrap>
-        <FieldWrap label="Note"><Textarea name="note" aria-label="Note" defaultValue={editing?.note} style={{ minHeight: 70 }} /></FieldWrap>
-        <SubmitButton label={editing ? "Save visit" : "Add visit"} loading={pending} />
-      </form>
+      {more}
     </>
   );
 }

@@ -1,7 +1,9 @@
 "use client";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { FieldWrap, Input, Select, StarsSelect, starsValue, SubmitButton, Textarea, ToggleField } from "@/components/admin/FormField";
+import { FieldWrap, Input, Select, StarsSelect, starsValue, SaveBar, ToggleField } from "@/components/admin/FormField";
+import { RichField } from "@/components/admin/editor/RichField";
+import { useShowMore } from "@/components/admin/ShowMore";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { findGames, saveGame } from "@/lib/actions/games";
 import { dayValue } from "@/lib/dates";
@@ -18,6 +20,7 @@ export function GameForm({ game, canSearch, onSaved }: { game: GameRow | null; c
   const [matches, setMatches] = useState<GameMatch[]>([]);
   const [searching, setSearching] = useState(false);
   const [pending, startTransition] = useTransition();
+  const [shown, more] = useShowMore(matches, 5);
 
   // A status from before the current list is kept as a choice for the games that have it.
   const statuses = game && !GAME_STATUSES.includes(game.status) ? [...GAME_STATUSES, game.status] : GAME_STATUSES;
@@ -76,7 +79,7 @@ export function GameForm({ game, canSearch, onSaved }: { game: GameRow | null; c
       {!canSearch && !game && <p className="admin-note" style={{ marginBottom: 16 }}>Set up IGDB under Integrations to fill in the cover, genre and platforms from a search.</p>}
       {matches.length > 0 && (
         <ul className="admin-choices">
-          {matches.map(m => (
+          {shown.map(m => (
             <li key={m.igdbId}>
               <button type="button" onClick={() => use(m)}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -87,9 +90,10 @@ export function GameForm({ game, canSearch, onSaved }: { game: GameRow | null; c
           ))}
         </ul>
       )}
+      {more}
       <FieldWrap label="Cover"><ImageUpload key={cover} name="coverUrl" defaultValue={cover} /></FieldWrap>
-      <FieldWrap label="Platforms, separated by commas"><Input aria-label="Platforms" value={platform} onChange={e => setPlatform(e.target.value)} placeholder="PC, Switch" /></FieldWrap>
-      <FieldWrap label="Genre"><Input aria-label="Genre" value={genre} onChange={e => setGenre(e.target.value)} /></FieldWrap>
+      <FieldWrap label="Platforms, separated by commas" half><Input aria-label="Platforms" value={platform} onChange={e => setPlatform(e.target.value)} placeholder="PC, Switch" /></FieldWrap>
+      <FieldWrap label="Genre" half><Input aria-label="Genre" value={genre} onChange={e => setGenre(e.target.value)} /></FieldWrap>
       <div className="admin-pair">
         <FieldWrap label="Status">
           <Select name="status" defaultValue={game?.status ?? "Now Playing"}>{statuses.map(s => <option key={s}>{s}</option>)}</Select>
@@ -106,9 +110,8 @@ export function GameForm({ game, canSearch, onSaved }: { game: GameRow | null; c
         </FieldWrap>
       </div>
       {game?.steamAppId && <ToggleField name="hoursOverridden" label="Keep these hours instead of Steam's" defaultChecked={game.hoursOverridden} />}
-      <FieldWrap label="Review (Markdown)"><Textarea name="reviewMd" defaultValue={game?.reviewMd ?? ""} /></FieldWrap>
-      <ToggleField name="visible" label="Published" defaultChecked={game?.visible ?? true} />
-      <SubmitButton loading={pending} />
+      <RichField name="reviewMd" label="Review" defaultValue={game?.reviewMd} placeholder="What did you think?" />
+      <SaveBar loading={pending}><ToggleField name="visible" label="Published" defaultChecked={game?.visible ?? true} /></SaveBar>
     </form>
   );
 }

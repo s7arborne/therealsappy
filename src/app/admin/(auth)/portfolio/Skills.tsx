@@ -5,7 +5,7 @@ import type { Skill } from "@prisma/client";
 import { toast } from "sonner";
 import { AdminDialog } from "@/components/admin/AdminDialog";
 import { AdminTable } from "@/components/admin/AdminTable";
-import { FieldWrap, Input, SubmitButton } from "@/components/admin/FormField";
+import { FieldWrap, Input, SaveBar } from "@/components/admin/FormField";
 import { addSkills, deleteSkill, reorderSkills, toggleSkillVisible, updateSkill } from "@/lib/actions/portfolio";
 
 export function Skills({ skills }: { skills: Skill[] }) {
@@ -40,7 +40,7 @@ export function Skills({ skills }: { skills: Skill[] }) {
       <AdminTable data={skills}
         columns={[
           { key: "name", header: "Skill", render: s => <span style={{ fontWeight: 600 }}>{s.name}</span> },
-          { key: "group", header: "Group", render: s => s.group || "General" },
+          { key: "group", header: "Group", wide: true, render: s => s.group || "General" },
         ]}
         searchKeys={skills.length > 5 ? ["name", "group"] : undefined}
         onEdit={setOpen}
@@ -55,7 +55,7 @@ export function Skills({ skills }: { skills: Skill[] }) {
             </FieldWrap>
             <FieldWrap label="Group (optional)"><Input name="group" aria-label="Group" list="skill-groups" maxLength={60} defaultValue={open === "new" ? "" : open.group} placeholder="Design, Code…" /></FieldWrap>
             <datalist id="skill-groups">{groups.map(g => <option key={g} value={g} />)}</datalist>
-            <SubmitButton loading={saving} />
+            <SaveBar loading={saving} />
           </form>
         )}
       </AdminDialog>

@@ -43,9 +43,9 @@ export default async function AdminDashboard() {
           <h1>Welcome back{name && `, ${name}`}<span>.</span></h1>
           <p>What&apos;s new today?</p>
           <div className="dash-actions">
-            <Link href={to("thoughts")}><PenLine size={15} strokeWidth={1.7} aria-hidden />Write</Link>
+            <Link href={to("thoughts/new")}><PenLine size={15} strokeWidth={1.7} aria-hidden />Write</Link>
             <Link href={to("photos")}><Camera size={15} strokeWidth={1.7} aria-hidden />Photos</Link>
-            <Link href={to("games")}><Gamepad2 size={15} strokeWidth={1.7} aria-hidden />Log a game</Link>
+            <Link href={to("games?new=1")}><Gamepad2 size={15} strokeWidth={1.7} aria-hidden />Log a game</Link>
             <Link href={to("music")}><Music size={15} strokeWidth={1.7} aria-hidden />Pick songs</Link>
           </div>
         </div>

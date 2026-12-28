@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { FieldWrap, Input, Select, Textarea, ToggleField, SubmitButton } from "@/components/admin/FormField";
+import { FieldWrap, Input, Select, Textarea, ToggleField, SaveBar, SubmitButton } from "@/components/admin/FormField";
 import { AdminDialog } from "@/components/admin/AdminDialog";
 import { AdminTable } from "@/components/admin/AdminTable";
 import { updateSettings, createSocial, updateSocial, deleteSocial, reorderSocials } from "@/lib/actions/settings";
@@ -59,9 +59,9 @@ export function SettingsClient({ settings, socials }: { settings: SiteSettings |
   };
 
   const socialCols = [
-    { key: "platform", header: "Icon", render: (r: Social) => <PlatformIcon platform={r.platform} /> },
-    { key: "label", header: "Label" },
-    { key: "url", header: "URL", render: (r: Social) => <a href={r.url} target="_blank" rel="noopener" style={{ color: "var(--muted)", wordBreak: "break-all" }}>{r.url}</a> },
+    { key: "platform", header: "", render: (r: Social) => <PlatformIcon platform={r.platform} /> },
+    { key: "label", header: "Label", render: (r: Social) => <span style={{ fontWeight: 600 }}>{r.label}</span> },
+    { key: "url", header: "URL", wide: true, render: (r: Social) => <a href={r.url} target="_blank" rel="noopener" style={{ color: "var(--muted)", wordBreak: "break-all" }}>{r.url}</a> },
   ];
 
   const cs = editingSocial ?? { id: "", platform: "", label: "", url: "", handle: "", visible: true, order: socials.length };
@@ -94,17 +94,16 @@ export function SettingsClient({ settings, socials }: { settings: SiteSettings |
           onReorder={async ids => { await reorderSocials(ids); router.refresh(); }} />
         <AdminDialog title={editingSocial ? "Edit Social" : "Add Social"} open={!!editingSocial || creatingS} onClose={() => { setEditingSocial(null); setCreatingS(false); }}>
           <form onSubmit={handleSocialSubmit}>
-            <FieldWrap label="Platform (sets the icon)">
+            <FieldWrap label="Platform (sets the icon)" half>
               <Select name="platform" defaultValue={cs.platform || "link"} required>
                 {PLATFORMS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
               </Select>
             </FieldWrap>
-            <FieldWrap label="Label"><Input name="label" defaultValue={cs.label} required /></FieldWrap>
-            <FieldWrap label="URL"><Input name="url" defaultValue={cs.url} required pattern="(https?://|mailto:).+" title="Start with https://, or mailto: for email" /></FieldWrap>
-            <FieldWrap label="Handle"><Input name="handle" defaultValue={cs.handle} /></FieldWrap>
+            <FieldWrap label="Label" half><Input name="label" defaultValue={cs.label} required /></FieldWrap>
+            <FieldWrap label="URL" half><Input name="url" defaultValue={cs.url} required pattern="(https?://|mailto:).+" title="Start with https://, or mailto: for email" /></FieldWrap>
+            <FieldWrap label="Handle" half><Input name="handle" defaultValue={cs.handle} /></FieldWrap>
             <input name="order" type="hidden" defaultValue={cs.order} />
-            <ToggleField name="visible" label="Visible" defaultChecked={cs.visible} />
-            <SubmitButton loading={pending} />
+            <SaveBar loading={pending}><ToggleField name="visible" label="Visible" defaultChecked={cs.visible} /></SaveBar>
           </form>
         </AdminDialog>
       </section>

@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import type { Media, Wallpaper } from "@prisma/client";
 import { AdminDialog } from "@/components/admin/AdminDialog";
 import { AdminTable } from "@/components/admin/AdminTable";
-import { FieldWrap, Input, Select, SubmitButton, ToggleField } from "@/components/admin/FormField";
+import { FieldWrap, Input, Select, SaveBar, ToggleField } from "@/components/admin/FormField";
 import { MultiUpload } from "@/components/admin/MultiUpload";
 import {
   createWallpaper, deleteWallpaper, lookUpWorkshopItem, reorderWallpapers, saveEngineWallpaper, toggleWallpaperVisible, updateWallpaper,
@@ -71,7 +71,7 @@ export function WallpapersClient({ wallpapers }: { wallpapers: Row[] }) {
             <img src={r.media.thumbUrl} alt="" loading="lazy" className="admin-thumb" />
           ) },
           { key: "title", header: "Title", render: r => <span style={{ fontWeight: 600 }}>{r.title}</span> },
-          { key: "device", header: "For", render: r => (r.kind === "engine" ? "Wallpaper Engine" : r.device === "phone" ? "Phone" : "Desktop") },
+          { key: "device", header: "For", wide: true, render: r => (r.kind === "engine" ? "Wallpaper Engine" : r.device === "phone" ? "Phone" : "Desktop") },
           { key: "size", header: "Size", wide: true, render: r => (r.kind === "image" && r.media ? `${r.media.width} × ${r.media.height}` : "") },
         ]}
         searchKeys={["title", "device", "kind"]}
@@ -88,8 +88,7 @@ export function WallpapersClient({ wallpapers }: { wallpapers: Row[] }) {
             <FieldWrap label="For">
               <Select name="device" defaultValue={image.device}><option value="desktop">Desktop</option><option value="phone">Phone</option></Select>
             </FieldWrap>
-            <ToggleField name="visible" label="Published" defaultChecked={image.visible} />
-            <SubmitButton loading={pending} />
+            <SaveBar loading={pending}><ToggleField name="visible" label="Published" defaultChecked={image.visible} /></SaveBar>
           </form>
         )}
       </AdminDialog>
@@ -151,7 +150,7 @@ function EngineForm({ item, onSaved }: { item: Row | null; onSaved: () => void }
   return (
     <form onSubmit={save}>
       <FieldWrap label="Steam Workshop address">
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="admin-find">
           <Input value={url} onChange={e => setUrl(e.target.value)} type="url" required placeholder="https://steamcommunity.com/sharedfiles/filedetails/?id=…" aria-label="Steam Workshop address" />
           <button type="button" className="admin-btn-primary" disabled={!!busy || !url.trim()} onClick={lookUp} style={{ flex: "none" }}>Look up</button>
         </div>
@@ -168,8 +167,7 @@ function EngineForm({ item, onSaved }: { item: Row | null; onSaved: () => void }
             onChange={e => { const f = e.target.files?.[0]; if (f) void pick(f); e.target.value = ""; }} />
         </div>
       </FieldWrap>
-      <ToggleField name="visible" label="Published" defaultChecked={item?.visible ?? true} />
-      <button type="submit" className="admin-btn-primary" disabled={!!busy} style={{ padding: "10px 24px", fontSize: 14 }}>{busy || "Save"}</button>
+      <SaveBar label={busy || "Save"} loading={busy === "Saving…"}><ToggleField name="visible" label="Published" defaultChecked={item?.visible ?? true} /></SaveBar>
     </form>
   );
 }

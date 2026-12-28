@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/admin/FormField";
+import { useShowMore } from "@/components/admin/ShowMore";
 import { RemoteArt } from "@/components/public/RemoteArt";
 import { addSpotifyPlaylist, listSpotifyPlaylists } from "@/lib/actions/spotify";
 import type { PlaylistInfo } from "@/lib/spotify";
@@ -11,6 +12,10 @@ export function PlaylistPicker({ taken, onSaved }: { taken: string[]; onSaved: (
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const q = query.trim().toLowerCase();
+  const matches = (playlists ?? []).filter(p => p.title.toLowerCase().includes(q));
+  const [shown, more] = useShowMore(matches, 10);
 
   useEffect(() => {
     let current = true;
@@ -34,8 +39,6 @@ export function PlaylistPicker({ taken, onSaved }: { taken: string[]; onSaved: (
   if (!playlists) return <p className="admin-note" role="status">Loading your playlists…</p>;
   if (!playlists.length) return <p className="admin-note">Spotify returned no playlists. Private ones only show if you allowed them when connecting.</p>;
 
-  const q = query.trim().toLowerCase();
-  const shown = playlists.filter(p => p.title.toLowerCase().includes(q));
   return (
     <div onInput={e => e.stopPropagation() /* searching isn't an unsaved change */}>
       <Input aria-label="Search your playlists" placeholder="Search…" value={query} onChange={e => setQuery(e.target.value)} />
@@ -53,6 +56,7 @@ export function PlaylistPicker({ taken, onSaved }: { taken: string[]; onSaved: (
           );
         })}
       </ul>
+      {more}
       {!shown.length && <p className="admin-note">No matches.</p>}
       <p className="admin-note">Adding a private playlist shows its name, cover and link on your public page.</p>
     </div>

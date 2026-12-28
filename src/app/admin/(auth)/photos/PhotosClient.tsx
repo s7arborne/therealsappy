@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import type { Album, Media, Photo } from "@prisma/client";
 import { AdminDialog } from "@/components/admin/AdminDialog";
 import { AdminTable } from "@/components/admin/AdminTable";
-import { FieldWrap, Input, Select, SubmitButton, Textarea, ToggleField } from "@/components/admin/FormField";
+import { FieldWrap, Input, Select, SaveBar, Textarea, ToggleField } from "@/components/admin/FormField";
 import { MultiUpload } from "@/components/admin/MultiUpload";
 import {
   createPhoto, deleteAlbum, deletePhotos, reorderAlbums, reorderPhotos, saveAlbum, toggleAlbumVisible, updatePhoto, updatePhotos,
@@ -120,7 +120,7 @@ export function PhotosClient({ photos, albums }: { photos: PhotoRow[]; albums: A
               {r.caption || <span style={{ color: "var(--muted)", fontWeight: 400 }}>{r.media.name || "Untitled"}</span>}
             </span>
           ) },
-          { key: "album", header: "Album", render: r => r.album?.title ?? "" },
+          { key: "album", header: "Album", wide: true, render: r => r.album?.title ?? "" },
           { key: "takenAt", header: "Taken", wide: true, render: r => (r.takenAt ? formatDay(r.takenAt) : "") },
         ]}
         searchKeys={["caption", "alt", "location"]}
@@ -152,15 +152,14 @@ export function PhotosClient({ photos, albums }: { photos: PhotoRow[]; albums: A
         {editing && (
           <form onSubmit={savePhoto}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={editing.media.thumbUrl} alt="" style={{ maxHeight: 220, borderRadius: 10, marginBottom: 18 }} />
+            <img src={editing.media.thumbUrl} alt="" className="admin-photo" />
             <FieldWrap label="Caption"><Textarea name="caption" defaultValue={editing.caption} style={{ minHeight: 70 }} /></FieldWrap>
             <FieldWrap label="Alt text (describe the photo for people who can't see it)"><Input name="alt" defaultValue={editing.alt} /></FieldWrap>
-            <FieldWrap label="Location (shown publicly)"><Input name="location" defaultValue={editing.location} /></FieldWrap>
-            <FieldWrap label="Date taken"><Input name="takenAt" type="date" defaultValue={dayValue(editing.takenAt)} /></FieldWrap>
-            <FieldWrap label="Album"><Select name="albumId" defaultValue={editing.albumId ?? ""}>{albumOptions}</Select></FieldWrap>
+            <FieldWrap label="Location (shown publicly)" half><Input name="location" defaultValue={editing.location} /></FieldWrap>
+            <FieldWrap label="Date taken" half><Input name="takenAt" type="date" defaultValue={dayValue(editing.takenAt)} /></FieldWrap>
+            <FieldWrap label="Album" half><Select name="albumId" defaultValue={editing.albumId ?? ""}>{albumOptions}</Select></FieldWrap>
             <ToggleField name="featured" label="Featured" defaultChecked={editing.featured} />
-            <ToggleField name="visible" label="Published" defaultChecked={editing.visible} />
-            <SubmitButton loading={pending} />
+            <SaveBar loading={pending}><ToggleField name="visible" label="Published" defaultChecked={editing.visible} /></SaveBar>
           </form>
         )}
       </AdminDialog>
@@ -169,8 +168,7 @@ export function PhotosClient({ photos, albums }: { photos: PhotoRow[]; albums: A
         <form onSubmit={submitAlbum}>
           <FieldWrap label="Title"><Input name="title" defaultValue={album && album !== "new" ? album.title : ""} required /></FieldWrap>
           <FieldWrap label="Address (leave empty to use the title)"><Input name="slug" defaultValue={album && album !== "new" ? album.slug : ""} placeholder="summer-2026" /></FieldWrap>
-          <ToggleField name="visible" label="Show as a tab on the Photos page" defaultChecked={album && album !== "new" ? album.visible : true} />
-          <SubmitButton loading={pending} />
+          <SaveBar loading={pending}><ToggleField name="visible" label="Show as a tab on the Photos page" defaultChecked={album && album !== "new" ? album.visible : true} /></SaveBar>
         </form>
       </AdminDialog>
     </div>

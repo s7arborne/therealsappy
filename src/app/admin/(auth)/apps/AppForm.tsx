@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import type { AppItem } from "@prisma/client";
-import { FieldWrap, Input, SubmitButton, ToggleField } from "@/components/admin/FormField";
+import { FieldWrap, Input, SaveBar, ToggleField } from "@/components/admin/FormField";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 import { lookUpSite, saveApp } from "@/lib/actions/apps";
 import { DEVICES } from "@/lib/apps";
@@ -56,8 +56,8 @@ export function AppForm({ app, categories, onSaved }: Props) {
           <button type="button" className="admin-btn-primary" onClick={lookUp} disabled={!!busy || !url.trim()}>Autofill</button>
         </div>
       </FieldWrap>
-      <FieldWrap label="Name"><Input aria-label="Name" value={name} onChange={e => setName(e.target.value)} required maxLength={120} /></FieldWrap>
-      <FieldWrap label="Icon">
+      <FieldWrap label="Name" half><Input aria-label="Name" value={name} onChange={e => setName(e.target.value)} required maxLength={120} /></FieldWrap>
+      <FieldWrap label="Icon" half>
         {found ? (
           <div className="admin-find" style={{ alignItems: "center" }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -66,8 +66,8 @@ export function AppForm({ app, categories, onSaved }: Props) {
           </div>
         ) : <ImageUpload name="iconUrl" defaultValue={app?.iconUrl} />}
       </FieldWrap>
-      <FieldWrap label="Why I use it"><Input name="reason" aria-label="Why I use it" defaultValue={app?.reason} maxLength={300} placeholder="One line" /></FieldWrap>
-      <FieldWrap label="Category"><Input name="category" aria-label="Category" list="app-categories" defaultValue={app?.category} maxLength={60} /></FieldWrap>
+      <FieldWrap label="Why I use it" half><Input name="reason" aria-label="Why I use it" defaultValue={app?.reason} maxLength={300} placeholder="One line" /></FieldWrap>
+      <FieldWrap label="Category" half><Input name="category" aria-label="Category" list="app-categories" defaultValue={app?.category} maxLength={60} /></FieldWrap>
       <datalist id="app-categories">{categories.map(c => <option key={c} value={c} />)}</datalist>
       <FieldWrap label="On">
         <div className="admin-options" style={{ margin: 0 }}>
@@ -77,9 +77,8 @@ export function AppForm({ app, categories, onSaved }: Props) {
         </div>
       </FieldWrap>
       <ToggleField name="dailyDriver" label="Daily driver" defaultChecked={app?.dailyDriver} />
-      <ToggleField name="visible" label="Published" defaultChecked={app?.visible ?? true} />
       {busy && <p className="admin-note" role="status" style={{ marginBottom: 10 }}>{busy}</p>}
-      <SubmitButton loading={!!busy} />
+      <SaveBar loading={!!busy}><ToggleField name="visible" label="Published" defaultChecked={app?.visible ?? true} /></SaveBar>
     </form>
   );
 }

@@ -116,7 +116,7 @@ export async function uploadImage(file: File, onProgress?: (percent: number) => 
     const media = await saveMedia({
       url: urls.full, displayUrl: urls.display ?? urls.full, thumbUrl: urls.thumb,
       width, height, blur, bytes: full.size, contentType: full.type, name: file.name.slice(0, 200),
-    });
+    }).catch(() => { throw new Error("The picture couldn't be saved. Try again in a moment."); });
     onProgress?.(100);
     return media;
   } finally {

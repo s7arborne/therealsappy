@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import type { FoodSpot, FoodVisit } from "@prisma/client";
 import { AdminDialog } from "@/components/admin/AdminDialog";
 import { AdminTable } from "@/components/admin/AdminTable";
+import { useNewParam } from "@/components/admin/useNewParam";
 import { Select } from "@/components/admin/FormField";
 import { deleteFoodSpot, reorderFoodSpots, toggleFoodSpotVisible } from "@/lib/actions/food";
 import { byLastVisit } from "@/lib/food";
@@ -19,13 +20,15 @@ type Open = { kind: "new" } | { kind: "edit" | "visits" | "visited"; spot: SpotR
 export function FoodClient({ spots }: { spots: SpotRow[] }) {
   const router = useRouter();
   const [list, setList] = useState<FoodStatus>("been");
-  const [open, setOpen] = useState<Open | null>(null);
+  const [adding, setAdding] = useNewParam();
+  const [other, setOpen] = useState<Open | null>(null);
+  const open: Open | null = other ?? (adding ? { kind: "new" } : null);
   const rows = useMemo(() => {
     const inList = spots.filter(s => s.status === list);
     return list === "been" ? byLastVisit(inList) : inList;
   }, [spots, list]);
 
-  const close = () => setOpen(null);
+  const close = () => { setOpen(null); if (adding) setAdding(false); };
   const saved = (status?: FoodStatus) => { if (status) setList(status); close(); router.refresh(); };
 
   const title = !open ? "" : open.kind === "new" ? "New Place" : open.kind === "edit" ? "Edit Place"
@@ -35,7 +38,7 @@ export function FoodClient({ spots }: { spots: SpotRow[] }) {
     <div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 24 }}>
         <h1 style={{ fontSize: 24, fontWeight: 700 }}>Food</h1>
-        <button type="button" className="admin-btn-primary" onClick={() => setOpen({ kind: "new" })}>+ Add Place</button>
+        <button type="button" className="admin-btn-primary" onClick={() => setAdding(true)}>+ Add Place</button>
       </div>
       <div className="admin-options">
         <label>Show <Select value={list} onChange={e => setList(e.target.value as FoodStatus)}>
@@ -51,13 +54,13 @@ export function FoodClient({ spots }: { spots: SpotRow[] }) {
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={s.imageUrl} alt="" loading="lazy" className="admin-thumb" /> : null },
           { key: "name", header: "Place", render: s => (
-            <><span style={{ fontWeight: 600 }}>{s.name}</span><br /><span className="admin-note">{[s.area, s.city].filter(Boolean).join(", ")}</span></>
+            <><span style={{ fontWeight: 600 }}>{s.name}</span>{(s.area || s.city) && <><br /><span className="admin-note">{[s.area, s.city].filter(Boolean).join(", ")}</span></>}</>
           ) },
           { key: "cuisine", header: "Cuisine", wide: true },
           ...(list === "been" ? [{ key: "stars", header: "Rating", wide: true, render: (s: SpotRow) => starsText(s.stars) }] : []),
           { key: "visits", header: list === "been" ? "Visits" : "", render: s => list === "been"
-            ? <button type="button" className="admin-icon-btn" aria-label={`Visits to ${s.name}`} onClick={() => setOpen({ kind: "visits", spot: s })}>{s.visits.length || "+"}</button>
-            : <button type="button" className="admin-signout" style={{ width: "auto", padding: "6px 10px" }} onClick={() => setOpen({ kind: "visited", spot: s })}
+            ? <button type="button" className="admin-log-btn" aria-label={`Visits to ${s.name}`} onClick={() => setOpen({ kind: "visits", spot: s })}>{s.visits.length ? `${s.visits.length} ${s.visits.length === 1 ? "visit" : "visits"}` : "+ Visit"}</button>
+            : <button type="button" className="admin-log-btn" onClick={() => setOpen({ kind: "visited", spot: s })}
                 aria-label={`Mark ${s.name} as visited`}>Visited</button> },
         ]}
         searchKeys={["name", "city", "area", "cuisine"]}

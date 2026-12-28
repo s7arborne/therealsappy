@@ -1,8 +1,9 @@
 "use client";
 import { useState, useTransition } from "react";
 import { AdminTable } from "@/components/admin/AdminTable";
+import { useNewParam } from "@/components/admin/useNewParam";
 import { AdminDialog } from "@/components/admin/AdminDialog";
-import { FieldWrap, Input, Textarea, StarsSelect, starsValue, ToggleField, SubmitButton } from "@/components/admin/FormField";
+import { FieldWrap, Input, Textarea, StarsSelect, starsValue, ToggleField, SaveBar } from "@/components/admin/FormField";
 import { createWatched, updateWatched, deleteWatched, toggleWatchedVisible } from "@/lib/actions/watched";
 import { starsText } from "@/lib/stars";
 import { toast } from "sonner";
@@ -13,7 +14,7 @@ import { useRouter } from "next/navigation";
 export function WatchedClient({ watched }: { watched: Watched[] }) {
   const router = useRouter();
   const [editing, setEditing] = useState<Watched | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useNewParam();
   const [pending, startTransition] = useTransition();
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -38,10 +39,10 @@ export function WatchedClient({ watched }: { watched: Watched[] }) {
   };
 
   const cols = [
-    { key: "filmTitle", header: "Title" },
-    { key: "year", header: "Year" },
-    { key: "stars", header: "Rating", render: (r: Watched) => starsText(r.stars) },
-    { key: "watchedAt", header: "Watched", render: (r: Watched) => format(new Date(r.watchedAt), "MMM d, yyyy") },
+    { key: "filmTitle", header: "Title", render: (r: Watched) => <span style={{ fontWeight: 600 }}>{r.filmTitle}</span> },
+    { key: "year", header: "Year", wide: true },
+    { key: "stars", header: "Rating", wide: true, render: (r: Watched) => starsText(r.stars) },
+    { key: "watchedAt", header: "Watched", wide: true, render: (r: Watched) => format(new Date(r.watchedAt), "MMM d, yyyy") },
     { key: "source", header: "From", wide: true, render: (r: Watched) => (r.feedGuid ? "Letterboxd" : "Added by hand") },
   ];
 
@@ -64,14 +65,13 @@ export function WatchedClient({ watched }: { watched: Watched[] }) {
             </p>
           ) : <>
           <FieldWrap label="Title"><Input name="filmTitle" defaultValue={c.filmTitle} required /></FieldWrap>
-          <FieldWrap label="Year"><Input name="year" defaultValue={c.year} placeholder="2024" /></FieldWrap>
-          <FieldWrap label="Rating"><StarsSelect name="stars" defaultValue={c.stars} /></FieldWrap>
-          <FieldWrap label="Watched Date"><Input name="watchedAt" type="date" defaultValue={new Date(c.watchedAt).toISOString().slice(0,10)} required /></FieldWrap>
-          <FieldWrap label="Link URL"><Input name="link" defaultValue={c.link} /></FieldWrap>
+          <FieldWrap label="Year" half><Input name="year" defaultValue={c.year} placeholder="2024" /></FieldWrap>
+          <FieldWrap label="Rating" half><StarsSelect name="stars" defaultValue={c.stars} /></FieldWrap>
+          <FieldWrap label="Watched on" half><Input name="watchedAt" type="date" defaultValue={new Date(c.watchedAt).toISOString().slice(0,10)} required /></FieldWrap>
+          <FieldWrap label="Link" half><Input name="link" defaultValue={c.link} /></FieldWrap>
           </>}
           <FieldWrap label="Note"><Textarea name="note" defaultValue={c.note} style={{ minHeight: 80 }} /></FieldWrap>
-          <ToggleField name="visible" label="Visible" defaultChecked={c.visible} />
-          <SubmitButton loading={pending} />
+          <SaveBar loading={pending}><ToggleField name="visible" label="Visible" defaultChecked={c.visible} /></SaveBar>
         </form>
       </AdminDialog>
     </div>

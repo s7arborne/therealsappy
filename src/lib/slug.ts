@@ -9,3 +9,14 @@ export function freeSlug(base: string, taken: (string | null)[]): string {
   for (let n = 2; taken.includes(slug); n++) slug = `${base}-${n}`;
   return slug;
 }
+
+/** The address a post gets on its own: from its title, or its date when it has none. */
+export function autoSlug(title: string, type: string, day: string): string {
+  return slugify(title) || `${type === "journal" ? "journal" : "post"}-${day}`;
+}
+
+/** Whether an address was made by `autoSlug`, so a draft's can go on following its title. */
+export function isAutoSlug(slug: string, title: string): boolean {
+  const base = slugify(title);
+  return base ? slug.startsWith(base) && /^(-\d+)?$/.test(slug.slice(base.length)) : /^(journal|post)-\d{4}-\d\d-\d\d(-\d+)?$/.test(slug);
+}

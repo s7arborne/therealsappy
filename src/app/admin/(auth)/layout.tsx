@@ -4,9 +4,11 @@ import { AdminFrame } from "@/components/admin/AdminFrame";
 import { Toaster } from "@/components/ui/sonner";
 import { LogOut, Home } from "lucide-react";
 import Link from "next/link";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 
 export const metadata: Metadata = { robots: "noindex,nofollow" };
+// The page shrinks above the phone's keyboard, so bars at the bottom stay in reach.
+export const viewport: Viewport = { interactiveWidget: "resizes-content", viewportFit: "cover" };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
@@ -27,7 +29,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </>
     }>
       {children}
-      <Toaster />
+      <Toaster position="bottom-center" mobileOffset={{ bottom: "calc(78px + var(--kb, 0px) + env(safe-area-inset-bottom))" }} />
     </AdminFrame>
   );
 }

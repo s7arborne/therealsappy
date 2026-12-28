@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/admin/FormField";
+import { useShowMore } from "@/components/admin/ShowMore";
 import { RemoteArt } from "@/components/public/RemoteArt";
 import { addSong, findSongs } from "@/lib/actions/spotify";
 import type { Track } from "@/lib/spotify";
@@ -36,6 +37,7 @@ export function SongPicker({ taken, onAdded }: { taken: string[]; onAdded: () =>
   };
 
   const loading = found?.query !== q;
+  const [shown, more] = useShowMore(found?.songs ?? [], 10);
   return (
     <div onInput={e => e.stopPropagation() /* searching isn't an unsaved change */}>
       <Input type="search" aria-label="Search songs" placeholder="Search, or paste a Spotify song link" value={query} onChange={e => setQuery(e.target.value)} />
@@ -43,7 +45,7 @@ export function SongPicker({ taken, onAdded }: { taken: string[]; onAdded: () =>
         {loading ? "Looking…" : found.error || (found.songs.length ? (q ? "Results" : "Your top songs lately") : "No songs found.")}
       </p>
       <ul className="admin-choices">
-        {(found?.songs ?? []).map(s => {
+        {shown.map(s => {
           const has = taken.includes(s.spotifyId) || added.includes(s.spotifyId);
           return (
             <li key={s.spotifyId}>
@@ -56,6 +58,7 @@ export function SongPicker({ taken, onAdded }: { taken: string[]; onAdded: () =>
           );
         })}
       </ul>
+      {more}
     </div>
   );
 }

@@ -3,9 +3,9 @@ import { useRef, useState } from "react";
 import type { CaseStudy } from "@prisma/client";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { toast } from "sonner";
-import { FieldWrap, Input, Select, SubmitButton, ToggleField } from "@/components/admin/FormField";
+import { FieldWrap, Input, Select, SaveBar, ToggleField } from "@/components/admin/FormField";
 import { ImageUpload } from "@/components/admin/ImageUpload";
-import { MarkdownEditor } from "@/components/admin/MarkdownEditor";
+import { RichField } from "@/components/admin/editor/RichField";
 import { MultiUpload } from "@/components/admin/MultiUpload";
 import { saveCaseStudy } from "@/lib/actions/portfolio";
 
@@ -47,18 +47,18 @@ export function CaseStudyForm({ study, projects, onSaved }: Props) {
 
   return (
     <form ref={form} onSubmit={submit}>
-      <FieldWrap label="Title"><Input name="title" aria-label="Title" defaultValue={study?.title} required maxLength={200} /></FieldWrap>
-      <FieldWrap label="Your role"><Input name="role" aria-label="Your role" defaultValue={study?.role} maxLength={200} /></FieldWrap>
-      <MarkdownEditor name="problemMd" label="The problem" defaultValue={study?.problemMd} minHeight={110} />
-      <MarkdownEditor name="workMd" label="What you did" defaultValue={study?.workMd} minHeight={150} />
-      <MarkdownEditor name="outcomeMd" label="Outcome" defaultValue={study?.outcomeMd} minHeight={110} />
-      <FieldWrap label="Related project">
+      <FieldWrap label="Title" half><Input name="title" aria-label="Title" defaultValue={study?.title} required maxLength={200} /></FieldWrap>
+      <FieldWrap label="Your role" half><Input name="role" aria-label="Your role" defaultValue={study?.role} maxLength={200} /></FieldWrap>
+      <RichField name="problemMd" label="The problem" defaultValue={study?.problemMd} />
+      <RichField name="workMd" label="What you did" defaultValue={study?.workMd} />
+      <RichField name="outcomeMd" label="Outcome" defaultValue={study?.outcomeMd} />
+      <FieldWrap label="Related project" half>
         <Select name="projectId" aria-label="Related project" defaultValue={study?.projectId ?? ""}>
           <option value="">None</option>
           {projects.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
         </Select>
       </FieldWrap>
-      <FieldWrap label="Cover"><ImageUpload name="coverUrl" defaultValue={study?.coverUrl} /></FieldWrap>
+      <FieldWrap label="Cover" half><ImageUpload name="coverUrl" defaultValue={study?.coverUrl} /></FieldWrap>
       <div style={{ marginBottom: 16 }}>
         <p className="admin-note" style={{ marginBottom: 6 }}>Images</p>
         {images.length > 0 && (
@@ -78,8 +78,7 @@ export function CaseStudyForm({ study, projects, onSaved }: Props) {
         )}
         <MultiUpload onUploaded={async media => change(list => [...list, media.displayUrl])} onFinished={() => {}} onBusy={setUploading} />
       </div>
-      <ToggleField name="visible" label="Published" defaultChecked={study?.visible} />
-      <SubmitButton loading={saving || uploading} />
+      <SaveBar loading={saving || uploading}><ToggleField name="visible" label="Published" defaultChecked={study?.visible} /></SaveBar>
     </form>
   );
 }

@@ -2,9 +2,9 @@
 import { useState } from "react";
 import type { Project } from "@prisma/client";
 import { toast } from "sonner";
-import { FieldWrap, Input, Select, SubmitButton, Textarea, ToggleField } from "@/components/admin/FormField";
+import { FieldWrap, Input, Select, SaveBar, Textarea, ToggleField } from "@/components/admin/FormField";
 import { ImageUpload } from "@/components/admin/ImageUpload";
-import { MarkdownEditor } from "@/components/admin/MarkdownEditor";
+import { RichField } from "@/components/admin/editor/RichField";
 import { saveProject } from "@/lib/actions/projects";
 import { PROJECT_STATUSES } from "@/lib/projects";
 
@@ -43,15 +43,14 @@ export function ProjectForm({ project, onSaved }: { project: Project | null; onS
           </Select>
         </FieldWrap>
       </div>
-      <FieldWrap label="Tech stack"><Input name="tags" aria-label="Tech stack" defaultValue={project?.tags.join(", ")} placeholder="Next.js, Prisma" /></FieldWrap>
-      <FieldWrap label="Live link"><Input name="url" aria-label="Live link" defaultValue={project?.url === "#" ? "" : project?.url} placeholder="https://" inputMode="url" /></FieldWrap>
-      <FieldWrap label="Repo link"><Input name="repoUrl" aria-label="Repo link" defaultValue={project?.repoUrl} placeholder="https://github.com/…" inputMode="url" /></FieldWrap>
-      <FieldWrap label="Cover"><ImageUpload name="imageUrl" defaultValue={project?.imageUrl} /></FieldWrap>
+      <FieldWrap label="Tech stack" half><Input name="tags" aria-label="Tech stack" defaultValue={project?.tags.join(", ")} placeholder="Next.js, Prisma" /></FieldWrap>
+      <FieldWrap label="Live link" half><Input name="url" aria-label="Live link" defaultValue={project?.url === "#" ? "" : project?.url} placeholder="https://" inputMode="url" /></FieldWrap>
+      <FieldWrap label="Repo link" half><Input name="repoUrl" aria-label="Repo link" defaultValue={project?.repoUrl} placeholder="https://github.com/…" inputMode="url" /></FieldWrap>
+      <FieldWrap label="Cover" half><ImageUpload name="imageUrl" defaultValue={project?.imageUrl} /></FieldWrap>
       <ToggleField name="hasPage" label="Give it its own page" defaultChecked={!!project?.slug} />
-      <MarkdownEditor name="bodyMd" label="Text for its page (Markdown)" defaultValue={project?.bodyMd} minHeight={180} />
+      <RichField name="bodyMd" label="Text for its page" defaultValue={project?.bodyMd} />
       <ToggleField name="featured" label="Featured (comes first, with a large cover)" defaultChecked={project?.featured} />
-      <ToggleField name="visible" label="Published" defaultChecked={project?.visible ?? true} />
-      <SubmitButton loading={saving} />
+      <SaveBar loading={saving}><ToggleField name="visible" label="Published" defaultChecked={project?.visible ?? true} /></SaveBar>
     </form>
   );
 }

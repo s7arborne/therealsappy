@@ -1,7 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { FieldWrap, Input, Select, SubmitButton, ToggleField } from "@/components/admin/FormField";
+import { FieldWrap, Input, Select, SaveBar, ToggleField } from "@/components/admin/FormField";
+import { useShowMore } from "@/components/admin/ShowMore";
 import { addSteamGames, listSteamGames } from "@/lib/actions/games";
 import { GAME_STATUSES } from "@/lib/games";
 import type { SteamGame } from "@/lib/steam";
@@ -12,6 +13,9 @@ export function SteamImport({ ready, onSaved }: { ready: boolean; onSaved: () =>
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<number[]>([]);
   const [pending, startTransition] = useTransition();
+
+  const matches = (games ?? []).filter(g => g.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const [shown, more] = useShowMore(matches, 12);
 
   if (!ready) return <p className="admin-note">Steam isn&apos;t set up yet. Add STEAM_API_KEY, as described under Integrations. Games can still be added by hand.</p>;
 
@@ -33,8 +37,6 @@ export function SteamImport({ ready, onSaved }: { ready: boolean; onSaved: () =>
       <button type="button" className="admin-btn-primary" onClick={load} disabled={pending}>{pending ? "Loading…" : "Show my games"}</button>
     </>
   );
-
-  const shown = games.filter(g => g.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -64,11 +66,11 @@ export function SteamImport({ ready, onSaved }: { ready: boolean; onSaved: () =>
           </li>
         ))}
       </ul>
+      {more}
       <FieldWrap label="Status for these games">
         <Select name="status" defaultValue="On Deck">{GAME_STATUSES.map(s => <option key={s}>{s}</option>)}</Select>
       </FieldWrap>
-      <ToggleField name="visible" label="Publish right away" />
-      <SubmitButton label={`Add ${picked.length || ""} ${picked.length === 1 ? "game" : "games"}`.replace("  ", " ")} loading={pending} />
+      <SaveBar label={`Add ${picked.length || ""} ${picked.length === 1 ? "game" : "games"}`.replace("  ", " ")} loading={pending}><ToggleField name="visible" label="Publish right away" /></SaveBar>
     </form>
   );
 }

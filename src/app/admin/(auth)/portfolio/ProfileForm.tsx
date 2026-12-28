@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import type { PortfolioProfile } from "@prisma/client";
 import { toast } from "sonner";
 import { SubmitButton } from "@/components/admin/FormField";
-import { MarkdownEditor } from "@/components/admin/MarkdownEditor";
+import { RichField } from "@/components/admin/editor/RichField";
 import { useUnsavedChanges } from "@/components/admin/useUnsavedChanges";
 import { saveProfile } from "@/lib/actions/portfolio";
 import { uploadPdf } from "@/lib/upload-client";
@@ -39,7 +39,7 @@ export function ProfileForm({ profile }: { profile: PortfolioProfile | null }) {
     <section className="admin-section">
       <div className="admin-section-head"><h2>Intro and résumé</h2></div>
       <form onSubmit={submit} onInput={markDirty}>
-        <MarkdownEditor name="introMd" label="Short intro (Markdown)" defaultValue={profile?.introMd} minHeight={120} />
+        <RichField name="introMd" label="Short intro" defaultValue={profile?.introMd} />
         <p className="admin-note" style={{ marginBottom: 6 }}>Résumé (PDF)</p>
         <input ref={picker} type="file" accept="application/pdf" style={{ display: "none" }} onInput={e => e.stopPropagation()}
           onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void upload(file); }} />

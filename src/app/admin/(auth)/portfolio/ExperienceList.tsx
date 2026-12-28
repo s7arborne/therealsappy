@@ -5,7 +5,7 @@ import type { Experience } from "@prisma/client";
 import { toast } from "sonner";
 import { AdminDialog } from "@/components/admin/AdminDialog";
 import { AdminTable } from "@/components/admin/AdminTable";
-import { FieldWrap, Input, SubmitButton, Textarea, ToggleField } from "@/components/admin/FormField";
+import { FieldWrap, Input, SaveBar, Textarea, ToggleField } from "@/components/admin/FormField";
 import { deleteExperience, saveExperience, toggleExperienceVisible } from "@/lib/actions/portfolio";
 import { dayValue, formatMonth } from "@/lib/dates";
 
@@ -41,8 +41,7 @@ function ExperienceForm({ entry, onSaved }: { entry: Experience | null; onSaved:
       </div>
       <FieldWrap label="Company link"><Input name="url" aria-label="Company link" type="url" defaultValue={entry?.url} placeholder="https://" /></FieldWrap>
       <FieldWrap label="What you did there"><Textarea name="description" aria-label="What you did there" defaultValue={entry?.description} maxLength={3000} /></FieldWrap>
-      <ToggleField name="visible" label="Published" defaultChecked={entry?.visible ?? true} />
-      <SubmitButton loading={saving} />
+      <SaveBar loading={saving}><ToggleField name="visible" label="Published" defaultChecked={entry?.visible ?? true} /></SaveBar>
     </form>
   );
 }

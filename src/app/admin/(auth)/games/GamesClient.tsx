@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import type { Game, GameLog } from "@prisma/client";
 import { AdminDialog } from "@/components/admin/AdminDialog";
 import { AdminTable } from "@/components/admin/AdminTable";
+import { useNewParam } from "@/components/admin/useNewParam";
 import { deleteGame, reorderGames, toggleGameVisible } from "@/lib/actions/games";
 import { starsText } from "@/lib/stars";
 import { GameForm } from "./GameForm";
@@ -16,8 +17,10 @@ type Open = { kind: "new" } | { kind: "steam" } | { kind: "edit" | "logs"; game:
 
 export function GamesClient({ games, canSearch, canImport }: { games: GameRow[]; canSearch: boolean; canImport: boolean }) {
   const router = useRouter();
-  const [open, setOpen] = useState<Open | null>(null);
-  const close = () => setOpen(null);
+  const [adding, setAdding] = useNewParam();
+  const [other, setOpen] = useState<Open | null>(null);
+  const open: Open | null = other ?? (adding ? { kind: "new" } : null);
+  const close = () => { setOpen(null); if (adding) setAdding(false); };
   const saved = () => { close(); router.refresh(); };
 
   const title = !open ? "" : open.kind === "new" ? "New Game" : open.kind === "steam" ? "Add from Steam"
@@ -29,7 +32,7 @@ export function GamesClient({ games, canSearch, canImport }: { games: GameRow[];
         <h1 style={{ fontSize: 24, fontWeight: 700 }}>Games</h1>
         <div style={{ display: "flex", gap: 8 }}>
           <button type="button" className="admin-signout" style={{ width: "auto" }} onClick={() => setOpen({ kind: "steam" })}>Add from Steam</button>
-          <button type="button" className="admin-btn-primary" onClick={() => setOpen({ kind: "new" })}>+ Add Game</button>
+          <button type="button" className="admin-btn-primary" onClick={() => setAdding(true)}>+ Add Game</button>
         </div>
       </div>
 
@@ -45,8 +48,8 @@ export function GamesClient({ games, canSearch, canImport }: { games: GameRow[];
           { key: "platform", header: "Platform", wide: true },
           { key: "stars", header: "Rating", wide: true, render: g => starsText(g.stars) },
           { key: "logs", header: "Log", render: g => (
-            <button type="button" className="admin-icon-btn" aria-label={`Log for ${g.title}`} onClick={() => setOpen({ kind: "logs", game: g })}>
-              {g.logs.length || "+"}
+            <button type="button" className="admin-log-btn" aria-label={`Log for ${g.title}`} onClick={() => setOpen({ kind: "logs", game: g })}>
+              {g.logs.length ? `${g.logs.length} ${g.logs.length === 1 ? "log" : "logs"}` : "+ Log"}
             </button>
           ) },
         ]}

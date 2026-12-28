@@ -2,8 +2,9 @@
 import { useState, useTransition } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { useShowMore } from "@/components/admin/ShowMore";
 import type { GameLog } from "@prisma/client";
-import { FieldWrap, Input, StarsSelect, starsValue, SubmitButton, Textarea, ToggleField } from "@/components/admin/FormField";
+import { FieldWrap, Input, StarsSelect, starsValue, SaveBar, Textarea, ToggleField } from "@/components/admin/FormField";
 import { deleteGameLog, saveGameLog } from "@/lib/actions/games";
 import { dayValue, formatDay, today } from "@/lib/dates";
 import { starsText } from "@/lib/stars";
@@ -11,6 +12,7 @@ import type { GameRow } from "./GamesClient";
 
 export function GameLogs({ game, onSaved }: { game: GameRow; onSaved: () => void }) {
   const [editing, setEditing] = useState<GameLog | null>(null);
+  const [shown, more] = useShowMore(game.logs, 6);
   const [pending, startTransition] = useTransition();
 
   const run = (action: () => Promise<void>, done: string) => startTransition(async () => {
@@ -28,9 +30,18 @@ export function GameLogs({ game, onSaved }: { game: GameRow; onSaved: () => void
 
   return (
     <>
+      <form key={editing?.id ?? "new"} onSubmit={submit}>
+        <div className="admin-pair">
+          <FieldWrap label={editing ? "Date (editing)" : "Date"}><Input name="date" type="date" required defaultValue={editing ? dayValue(editing.date) : today()} /></FieldWrap>
+          <FieldWrap label="Rating"><StarsSelect name="stars" defaultValue={editing?.stars} /></FieldWrap>
+        </div>
+        <FieldWrap label="Note"><Textarea name="note" defaultValue={editing?.note} style={{ minHeight: 80 }} /></FieldWrap>
+        <ToggleField name="replay" label="Replay" defaultChecked={editing?.replay} />
+        <SaveBar label={editing ? "Save entry" : "Add entry"} loading={pending} />
+      </form>
       {game.logs.length > 0 && (
         <ul className="admin-choices">
-          {game.logs.map(l => (
+          {shown.map(l => (
             <li key={l.id}>
               <div className="row">
                 <span className="grow">
@@ -45,15 +56,7 @@ export function GameLogs({ game, onSaved }: { game: GameRow; onSaved: () => void
           ))}
         </ul>
       )}
-      <form key={editing?.id ?? "new"} onSubmit={submit}>
-        <div className="admin-pair">
-          <FieldWrap label={editing ? "Date (editing)" : "Date"}><Input name="date" type="date" required defaultValue={editing ? dayValue(editing.date) : today()} /></FieldWrap>
-          <FieldWrap label="Rating"><StarsSelect name="stars" defaultValue={editing?.stars} /></FieldWrap>
-        </div>
-        <FieldWrap label="Note"><Textarea name="note" defaultValue={editing?.note} style={{ minHeight: 80 }} /></FieldWrap>
-        <ToggleField name="replay" label="Replay" defaultChecked={editing?.replay} />
-        <SubmitButton label={editing ? "Save entry" : "Add entry"} loading={pending} />
-      </form>
+      {more}
     </>
   );
 }
